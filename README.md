@@ -1,0 +1,44 @@
+# Natal na Papanduva
+
+Os jogos de Natal da família, em um aplicativo web (PWA) que roda em qualquer celular, com um toque da tradição alemã. Toda palavra em alemão aparece com a tradução ao lado.
+
+**Aplicativo:** https://natal-na-papanduva.vercel.app
+
+## Jogos
+
+- **Amigo Secreto** (*Wichteln*): o admin cria o grupo e envia um único link. Cada pessoa se cadastra no próprio celular e escreve as sugestões de presente que gostaria de ganhar. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto. As crianças viram detetives: cumprem 5 missões na Casa do Advento para juntar pistas e dar o palpite.
+- **Caça ao Tesouro** (*Schatzsuche*): charadas, fotos-pista e bilhetes com palavras secretas em alemão escondidos pela casa.
+- **Labirinto do Wichtel** (*Wichtel-Labyrinth*): jogo solo com 20 fases e um perfil para cada jogador.
+
+## Como é feito
+
+- HTML, CSS e JavaScript puros, sem etapa de build.
+- Funciona offline depois da primeira visita (service worker). Só o cadastro e o sorteio do amigo secreto precisam de internet.
+- O amigo secreto usa uma Vercel Function (`api/grupo.js`) e um banco Upstash Redis. O sorteio acontece no servidor e cada pessoa só lê o próprio resultado com a chave dela.
+
+```
+index.html            página única
+css/styles.css        identidade visual
+js/core.js            utilidades, armazenamento local, som, traduções
+js/arte.js            desenhos em SVG
+js/games.js           as 5 missões da Casa do Advento
+js/amigo.js           amigo secreto: admin, cadastro por link, revelação
+js/tesouro.js         caça ao tesouro
+js/labirinto.js       labirinto do Wichtel
+js/app.js             central de jogos e navegação
+api/grupo.js          servidor do amigo secreto
+sw.js                 funcionamento offline
+```
+
+## Rodar no computador
+
+Os jogos abrem com qualquer servidor de arquivos estáticos. Para o amigo secreto é preciso o servidor da Vercel e as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN` de um banco Upstash Redis (pelo Marketplace da Vercel elas são criadas sozinhas):
+
+```bash
+npx vercel link
+npx vercel dev
+```
+
+## Créditos
+
+Desenvolvido por [ScantelburyDevs](https://www.scantelburydevs.com.br).
