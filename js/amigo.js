@@ -173,6 +173,7 @@ function telaCriar() {
       <button class="btn" id="criar-btn" type="submit">Criar o grupo</button>
     </form>
     <p class="alerta"><b>Recebeu um link de cadastro?</b> Então não precisa criar nada: é só abrir o link que o admin enviou.${meu ? ` <a href="#/g/${esc(meu.gid)}">Ir para ${esc(meu.nome)}</a>` : ''}</p>
+    <div class="espaco"></div>
     ${creditos()}
   </section>`;
   $('#criar').addEventListener('submit', async (e) => {
