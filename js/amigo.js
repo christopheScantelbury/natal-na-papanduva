@@ -1,5 +1,5 @@
 'use strict';
-/* Amigo Secreto (Wichteln) online.
+/* Amigo Secreto online.
    O admin cria o grupo e envia UM link de cadastro. Cada pessoa se cadastra no próprio aparelho
    (ou o admin cadastra por ela), escreve as sugestões de presente e acompanha quem já entrou.
    Quando o admin liga o sorteio, o servidor sorteia e cada um vê só o próprio amigo secreto. */
@@ -44,7 +44,7 @@ const Eu = {
 const baseDoApp = () => location.origin + location.pathname;
 const linkCadastro = (gid) => baseDoApp() + '#/g/' + gid;
 const linkPessoal = (gid, pid, chave) => baseDoApp() + '#/g/' + gid + '/' + pid + '.' + chave;
-const subAmigo = () => `Amigo Secreto · ${de('Wichteln')}`;
+const subAmigo = () => 'Amigo Secreto';
 const telaViva = () => { const vez = App.vez; return () => vez === App.vez; };
 const irPara = (fn) => transicao(() => { limparTela(); window.scrollTo(0, 0); fn(); });
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -317,7 +317,7 @@ async function painelAdmin() {
     const euEstou = v.meus.length > 0;
     const abriram = v.pessoas.filter((p) => p.abriu).length;
     raiz.innerHTML = `<section class="tela">
-      <header class="topo"><a class="icone-btn" href="#/" aria-label="Início">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${de('Wichteln')} · você é o admin</div><h1>Painel do admin</h1></div></header>
+      <header class="topo"><a class="icone-btn" href="#/" aria-label="Início">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">Amigo Secreto · você é o admin</div><h1>Painel do admin</h1></div></header>
       ${sorteado ? `<div class="cartao claro">
           <h2>Sorteio ligado!</h2>
           <p class="nota">Cada pessoa já vê o amigo secreto no próprio aparelho, pelo link do grupo. Ninguém viu o resultado, nem você.</p>
@@ -480,7 +480,7 @@ function quemComeca(pessoas) {
 function animarSorteio(nomes, fim) {
   const capa = document.createElement('div');
   capa.className = 'sorteando';
-  capa.innerHTML = `${Arte.logo(150)}<h2 class="grande">Os Wichtel estão sorteando…</h2><p class="sub">Wichtel são os duendes de Natal, em alemão</p><div class="roleta" aria-hidden="true"></div><p class="nota">Ninguém está vendo. Pode confiar!</p>`;
+  capa.innerHTML = `${Arte.logo(150)}<h2 class="grande">Os duendes estão sorteando…</h2><div class="roleta" aria-hidden="true"></div><p class="nota">Ninguém está vendo. Pode confiar!</p>`;
   document.body.appendChild(capa);
   let i = 0;
   const giro = setInterval(() => {
@@ -717,7 +717,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
       raiz.innerHTML = `<section class="tela centro">
         ${Arte.faixa}
         <div class="espaco"></div>
-        <div><h1 class="grande">Um Wichtel deixou um presente para você</h1><p class="sub">Wichtel é o duende de Natal, em alemão</p></div>
+        <div><h1 class="grande">Um duende de Natal deixou um presente para você</h1></div>
         <button class="presente-btn" id="presente" aria-label="Abrir o presente">${Arte.presente(210)}</button>
         <div class="toques" aria-hidden="true"><i></i><i></i><i></i></div>
         <p class="chamada" id="falta" aria-live="polite">Toque 3 vezes no presente para abrir e ver quem você tirou</p>
@@ -749,14 +749,13 @@ function jogarConvite(c, { chaveProg, links = [] }) {
       raiz.innerHTML = `<section class="tela centro">
         ${Arte.faixa}
         <div>
-          <p class="frohe">Frohe Weihnachten!</p>
-          <p class="sub">é “Feliz Natal!” em alemão</p>
+          <p class="frohe">Feliz Natal!</p>
         </div>
         <p class="chamada">${crianca ? 'Detetive ' : ''}${esc(c.n)}, o seu amigo secreto é</p>
         <div class="cartao revelado">
           <span class="coracao-g">${Arte.coracaoGrande(150)}<span aria-hidden="true">${esc(c.a.av || '🎁')}</span></span>
           <div class="nome">${esc(c.a.n)}</div>
-          ${crianca ? `<p class="nota"><b>${Arte.coracao(18)} ${total()} de 15 corações de ${de('Lebkuchen')}</b></p>` : ''}
+          ${crianca ? `<p class="nota"><b>${Arte.coracao(18)} ${total()} de 15 corações de pão de mel</b></p>` : ''}
         </div>
         <div class="cartao claro" style="width:100%;text-align:left" ${Array.isArray(c.a.w) ? '' : 'hidden'}>
           <h2>${esc(c.a.n)} gostaria de ganhar</h2>
@@ -784,8 +783,8 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         ${Arte.faixa}
         <div class="espaco"></div>
         ${Arte.logo(128)}
-        <div><h1 class="grande">Hallo, detetive ${esc(c.n)}!</h1><p class="sub">Hallo é “olá” em alemão</p></div>
-        <p class="chamada">Um <b>Wichtel</b>, o duende ajudante do Natal, escondeu o nome do seu amigo secreto na Casa do Advento.</p>
+        <div><h1 class="grande">Olá, detetive ${esc(c.n)}!</h1></div>
+        <p class="chamada">Um <b>duende</b> ajudante do Natal escondeu o nome do seu amigo secreto na Casa do Advento.</p>
         <ol class="como-jogar">
           <li>Toque na janelinha que está brilhando e jogue a missão dela.</li>
           <li>Cada missão cumprida abre a próxima janelinha e dá <b>uma pista</b> sobre o seu amigo secreto.</li>
@@ -819,7 +818,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         <header class="detetive">
           ${Arte.wichtel(54)}
           <div style="flex:1;min-width:0"><div class="sub">Casa do Advento</div><h1>Detetive ${esc(c.n)}</h1></div>
-          <span class="contador" role="img" aria-label="${total()} corações de Lebkuchen, o pão de mel alemão">${Arte.coracao(20)} ${total()}</span>
+          <span class="contador" role="img" aria-label="${total()} corações de pão de mel">${Arte.coracao(20)} ${total()}</span>
         </header>
         <div class="progresso">
           <div class="progresso-linha"><span>Pistas encontradas</span><span class="destaque">${feitas} de 5</span></div>
@@ -835,7 +834,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
           <div class="caderno-topo"><h2>Caderno de pistas</h2><button class="link-btn" id="ver-pistas">Ver todas</button></div>
           <p>${feitas ? `<b>Pista ${feitas}:</b> ${esc(pistas[feitas - 1])}` : 'Abra a primeira janelinha para ganhar uma pista!'}</p>
         </div>
-        <p class="nota" style="text-align:center">Cada missão vale até 3 corações de ${de('Lebkuchen')}.</p>
+        <p class="nota" style="text-align:center">Cada missão vale até 3 corações de pão de mel.</p>
         <div class="rodape-acoes">
           <button class="link-btn" id="som">Som: ${Som.ligado ? 'ligado' : 'desligado'}</button>
           <button class="link-btn" id="esconder">Esconder a tela</button>
@@ -885,8 +884,8 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         guardar();
         Som.vitoria();
         Confete.estourar(90);
-        const elogio = escolher(['Sehr gut!', 'Wunderbar!', 'Super!']);
-        modal(`<div><h2 class="destaque">${elogio}</h2><p class="sub">é “${ALEMAO[elogio]}” em alemão · missão cumprida</p></div>
+        const elogio = escolher(['Muito bem!', 'Maravilhoso!', 'Demais!']);
+        modal(`<div><h2 class="destaque">${elogio}</h2><p class="sub">missão cumprida</p></div>
           <div>${Arte.coracoes(coracoes, 3, 48)}</div>
           <p class="nota">${nova ? 'Você ganhou uma pista nova:' : 'A pista desta janelinha:'}</p>
           <div class="pista"><b>Pista ${i + 1}:</b> ${esc(pistas[i])}</div>
@@ -916,7 +915,6 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         <p class="objetivo"><b>O que fazer:</b> ${m.objetivo(nivel)}</p>
         <ol class="como-jogar">${m.passos(nivel).map((p) => `<li>${p}</li>`).join('')}</ol>
         <p class="nota">${Arte.coracao(16)} ${m.coracoes}</p>
-        ${m.trad ? `<p class="sub">${m.trad}</p>` : ''}
         <button class="btn" id="jogar">Entendi, jogar!</button>
       </div>`;
       $('#jogar').onclick = comecar;

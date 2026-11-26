@@ -27,34 +27,6 @@ const Store = {
   del(k) { try { localStorage.removeItem('asp.' + k); } catch (e) { /* idem */ } },
 };
 
-/* ---------- Alemão sempre com tradução ---------- */
-const ALEMAO = {
-  'Frohe Weihnachten!': 'Feliz Natal!',
-  'Wichteln': 'amigo secreto',
-  'Schatzsuche': 'caça ao tesouro',
-  'Wichtel-Labyrinth': 'labirinto do duende',
-  'Wichtel': 'duende de Natal',
-  'Lebkuchen': 'pão de mel',
-  'Pelznickel': 'ajudante bravo do São Nicolau',
-  'Nikolaus': 'São Nicolau',
-  'Hallo': 'olá',
-  'Sehr gut!': 'Muito bem!',
-  'Wunderbar!': 'Maravilhoso!',
-  'Super!': 'Demais!',
-  'Richtig!': 'Certo!',
-  'Geschafft!': 'Conseguiu!',
-  'Schatz gefunden!': 'Tesouro encontrado!',
-  'Fehlersuche': 'caça aos erros',
-  'Fachwerkhaus': 'casa enxaimel',
-  'Tannenbaum': 'pinheiro de Natal',
-  'Festtafel': 'mesa de festa',
-  'Werkstatt': 'oficina',
-  'Weihnachtsmarkt': 'feira de Natal',
-  'Heilige Nacht': 'noite santa',
-};
-/* Escreve a palavra em alemão seguida da tradução entre parênteses */
-const de = (palavra) => `<span lang="de">${palavra}</span> <span class="trad">(${ALEMAO[palavra]})</span>`;
-
 /* ---------- Códigos que viajam embaralhados dentro de um link (caça ao tesouro) ---------- */
 const Convite = {
   chave: 'papanduva',

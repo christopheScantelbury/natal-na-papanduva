@@ -11,33 +11,30 @@ const MISSOES = [
       'Se forem diferentes, elas viram de novo. Guarde na memória onde cada uma estava!',
     ],
     coracoes: 'Quanto menos tentativas, mais corações.' },
-  { id: 'chuva', nome: 'Chuva de Lebkuchen', simbolo: '🥨',
+  { id: 'chuva', nome: 'Chuva de Guloseimas', simbolo: '🥨',
     objetivo: (n) => `pegar ${n === 'm' ? 15 : 10} guloseimas antes de o tempo acabar.`,
     passos: () => [
       'Biscoitos, presentes e maçãs caem do alto. Toque neles para pegar: cada um vale 1 ponto.',
       'Não toque no carvão (a bola preta 🌑): ele tira 1 ponto.',
       'A barra no alto é o tempo. Pegue todas antes de a barra esvaziar.',
     ],
-    coracoes: 'Quanto mais rápido terminar, mais corações.',
-    trad: 'Lebkuchen é o pão de mel alemão · o carvão é do Pelznickel, o ajudante bravo do São Nicolau' },
-  { id: 'intruso', nome: 'O Wichtel Escondido', simbolo: '🔎',
+    coracoes: 'Quanto mais rápido terminar, mais corações.' },
+  { id: 'intruso', nome: 'O Duende Escondido', simbolo: '🔎',
     objetivo: () => 'achar o desenho diferente dos outros em cada rodada.',
     passos: (n) => [
       'Aparecem vários desenhos iguais e apenas um diferente.',
-      'Toque no desenho diferente: é ali que o Wichtel se escondeu.',
+      'Toque no desenho diferente: é ali que o duende se escondeu.',
       `São ${n === 'm' ? 6 : 5} rodadas, e os desenhos vão ficando mais parecidos.`,
     ],
-    coracoes: 'Sem tocar em nenhum desenho errado, ganha 3 corações.',
-    trad: 'Wichtel é o duende de Natal, em alemão' },
-  { id: 'familia', nome: 'Tarefas do Nikolaus', simbolo: '🎅',
+    coracoes: 'Sem tocar em nenhum desenho errado, ganha 3 corações.' },
+  { id: 'familia', nome: 'Tarefas do Papai Noel', simbolo: '🎅',
     objetivo: () => 'cumprir 3 tarefas de verdade, fora do celular.',
     passos: () => [
       'Leia a tarefa que aparece na tela e faça de verdade, com a família.',
       'Terminou? Chame um adulto: ele segura o botão verde até encher, para confirmar.',
       'Não gostou de uma tarefa? Dá para trocar até 2 vezes.',
     ],
-    coracoes: 'Cumprindo as 3 tarefas, ganha 3 corações.',
-    trad: 'Nikolaus é o São Nicolau, o Papai Noel alemão' },
+    coracoes: 'Cumprindo as 3 tarefas, ganha 3 corações.' },
   { id: 'luzes', nome: 'Velas do Advento', simbolo: '🕯️',
     objetivo: () => 'repetir a ordem em que as velas acendem.',
     passos: (n) => [
@@ -178,7 +175,7 @@ Jogos.intruso = function (el, { nivel }, { fim }) {
     const alvo = Math.floor(Math.random() * lado * lado);
     el.innerHTML = `
       <p class="jogo-placar">Rodada ${r + 1} de ${rodadas.length}</p>
-      <p class="jogo-dica">Toque no desenho diferente: o Wichtel <span class="trad">(duende de Natal)</span> se escondeu nele.</p>
+      <p class="jogo-dica">Toque no desenho diferente: o duende se escondeu nele.</p>
       <div class="int-grade ${lado === 5 ? 'c5' : ''}" style="grid-template-columns: repeat(${lado}, 1fr)">
         ${Array.from({ length: lado * lado }, (_, i) => `<button class="int-item" data-i="${i}" aria-label="Desenho ${i + 1}">${i === alvo ? diferente : comum}</button>`).join('')}
       </div>`;
@@ -210,13 +207,13 @@ Jogos.intruso = function (el, { nivel }, { fim }) {
 /* ---------- 4. Desafio em Família (fora da tela) ---------- */
 Jogos.familia = function (el, opcoes, { fim }) {
   const desafios = embaralhar([
-    'Deseje “Frohe Weihnachten” (Feliz Natal em alemão) para 3 pessoas.',
-    'Conte até cinco em alemão: eins, zwei, drei, vier, fünf!',
+    'Deseje “Feliz Natal!” para 3 pessoas.',
+    'Conte quantas luzes ou enfeites de Natal você consegue ver.',
     'Pergunte a alguém mais velho como era o Natal quando era criança.',
-    'Descubra com a família uma palavra em alemão e repita em voz alta.',
-    'Cante um pedacinho de “Noite Feliz” ou “O Tannenbaum” (“Ó pinheirinho”, em alemão) para alguém.',
+    'Pergunte a um adulto de onde vieram os bisavós da família.',
+    'Cante um pedacinho de “Noite Feliz” ou “Bate o Sino” para alguém.',
     'Dê um abraço bem apertado em 3 pessoas da família.',
-    'Diga “Danke!” (obrigado em alemão) para quem preparou a comida.',
+    'Diga “Muito obrigado!” para quem preparou a comida.',
     'Ajude um adulto a arrumar a mesa ou guardar alguma coisa.',
     'Descubra qual é a comida de Natal favorita de um adulto.',
     'Faça uma careta engraçada até alguém dar risada.',

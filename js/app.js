@@ -89,23 +89,23 @@ function telaInicio() {
   raiz.innerHTML = `<section class="tela centro">
     ${Arte.faixa}
     <div class="marca">${Arte.logo(84)}<div><h1>Natal</h1><div class="da">na Papanduva</div></div></div>
-    <p class="chamada">Os jogos da família para a festa. <b>Frohe Weihnachten!</b> <span class="trad">(Feliz Natal!)</span></p>
+    <p class="chamada">Os jogos da família para a festa. <b>Feliz Natal!</b></p>
     <nav class="jogos" aria-label="Jogos">
       <a class="jogo-cartao" href="${amigo[0]}">
         <span class="jogo-icone">${Arte.presente(58)}</span>
-        <span class="jogo-texto"><span class="sub">${de('Wichteln')}</span><strong>Amigo Secreto</strong><span class="nota">${esc(amigo[1])}</span></span>
+        <span class="jogo-texto"><strong>Amigo Secreto</strong><span class="nota">${esc(amigo[1])}</span></span>
       </a>
       <a class="jogo-cartao verde" href="#/tesouro">
         <span class="jogo-icone">${Arte.bau(58)}</span>
-        <span class="jogo-texto"><span class="sub">${de('Schatzsuche')}</span><strong>Caça ao Tesouro</strong><span class="nota">${caca}</span></span>
+        <span class="jogo-texto"><strong>Caça ao Tesouro</strong><span class="nota">${caca}</span></span>
       </a>
       <a class="jogo-cartao dourado" href="#/labirinto">
         <span class="jogo-icone"><svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg></span>
-        <span class="jogo-texto"><span class="sub">${de('Wichtel-Labyrinth')}</span><strong>Labirinto do Wichtel</strong><span class="nota">${labirinto}</span></span>
+        <span class="jogo-texto"><strong>Labirinto do Duende</strong><span class="nota">${labirinto}</span></span>
       </a>
       <a class="jogo-cartao azul" href="#/erros">
         <span class="jogo-icone">${Arte.lupa(54)}</span>
-        <span class="jogo-texto"><span class="sub">${de('Fehlersuche')}</span><strong>Jogo dos Erros</strong><span class="nota">${erros}</span></span>
+        <span class="jogo-texto"><strong>Jogo dos Erros</strong><span class="nota">${erros}</span></span>
       </a>
     </nav>
     <div class="rodape-acoes">
@@ -130,27 +130,27 @@ function telaComo() {
     <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><h1>Como funciona</h1></header>
     <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
       ${Arte.wichtel(64)}
-      <p class="nota"><b>Natal na Papanduva</b> reúne os jogos da família para a festa, com um toque da tradição alemã. Toda palavra em alemão aparece com a tradução ao lado.</p>
+      <p class="nota"><b>Natal na Papanduva</b> reúne os jogos da família para a festa, com a cara da família: casa enxaimel, corações de pão de mel e duendes de Natal.</p>
     </div>
-    <h2 class="secao">Amigo Secreto <span class="sub">${de('Wichteln')}</span></h2>
+    <h2 class="secao">Amigo Secreto</h2>
     <ol class="passos">
       <li><h2>O admin cria o grupo</h2><p>Quem organiza cria o grupo e envia um único link de cadastro para a família. Só existe um admin: quem recebe o link se cadastra, mas não entra no painel.</p></li>
       <li><h2>Cada um se cadastra</h2><p>Pelo link, cada pessoa escolhe o bichinho e escreve as sugestões de presente que gostaria de ganhar. O admin também pode cadastrar quem não tem celular.</p></li>
       <li><h2>O admin liga o sorteio</h2><p>Todos acompanham quem já entrou. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto, com as sugestões dele. Nem o admin vê o resultado.</p></li>
       <li><h2>Crianças viram detetives</h2><p>Na Casa do Advento elas abrem 5 janelinhas, cumprem 5 missões, ganham 5 pistas e dão o palpite.</p></li>
     </ol>
-    <h2 class="secao">Caça ao Tesouro <span class="sub">${de('Schatzsuche')}</span></h2>
+    <h2 class="secao">Caça ao Tesouro</h2>
     <ol class="passos">
       <li><h2>Prepare os esconderijos</h2><p>Para cada lugar, escreva uma charada, tire uma foto-pista ou os dois. Pode deixar uma dica extra de reserva.</p></li>
-      <li><h2>Esconda os bilhetes</h2><p>Imprima os bilhetes: cada um traz uma palavra secreta em alemão, com a tradução. O último fica junto com o tesouro.</p></li>
+      <li><h2>Esconda os bilhetes</h2><p>Imprima os bilhetes: cada um traz uma palavra secreta para digitar no app. O último fica junto com o tesouro.</p></li>
       <li><h2>Solte as crianças</h2><p>Elas decifram a pista, digitam a palavra e cumprem um desafio relâmpago antes da próxima, até achar o tesouro.</p></li>
     </ol>
-    <h2 class="secao">Labirinto do Wichtel <span class="sub">${de('Wichtel-Labyrinth')}</span></h2>
+    <h2 class="secao">Labirinto do Duende</h2>
     <ol class="passos">
       <li><h2>Cada um com o seu perfil</h2><p>Para jogar sozinho, a qualquer hora. O app guarda as fases e os corações de cada jogador.</p></li>
-      <li><h2>20 fases</h2><p>Leve os corações de ${de('Lebkuchen')} até a casa. Os labirintos crescem, o ${de('Pelznickel')} aparece na fase 4 e as fases de noite começam na 7.</p></li>
+      <li><h2>20 fases</h2><p>Leve os corações de pão de mel até a casa. Os labirintos crescem, o Bicho Peludo aparece na fase 4 e as fases de noite começam na 7.</p></li>
     </ol>
-    <h2 class="secao">Jogo dos Erros <span class="sub">${de('Fehlersuche')}</span></h2>
+    <h2 class="secao">Jogo dos Erros</h2>
     <ol class="passos">
       <li><h2>Dois desenhos quase iguais</h2><p>O de cima está certo. O de baixo tem de 4 a 7 erros escondidos. Toque em cima de cada diferença que encontrar.</p></li>
       <li><h2>6 quadros</h2><p>Da casa enxaimel à noite de Natal. Os erros mudam a cada partida, então dá para jogar de novo. Quanto menos toques errados e dicas, mais corações.</p></li>

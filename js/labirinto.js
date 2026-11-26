@@ -1,7 +1,7 @@
 'use strict';
-/* Labirinto do Wichtel: jogo solo com 20 fases. Cada jogador tem o seu perfil e o seu progresso.
-   Objetivo: levar os corações de Lebkuchen até a casa enxaimel. A partir da fase 4 aparece o
-   Pelznickel; a partir da 7 há fases "de noite", em que só se enxerga perto do Wichtel. */
+/* Labirinto do Duende: jogo solo com 20 fases. Cada jogador tem o seu perfil e o seu progresso.
+   Objetivo: levar os corações de pão de mel até a casa enxaimel. A partir da fase 4 aparece o
+   Bicho Peludo; a partir da 7 há fases "de noite", em que só se enxerga perto do duende. */
 
 const LAB_FASES = 20;
 const N = 1, L = 2, S = 4, O = 8;                     // norte, leste, sul, oeste
@@ -15,8 +15,8 @@ function labConfig(n) {
     n, cols, rows: Math.min(cols + 2, 13),
     inimigos: n < 4 ? 0 : n < 9 ? 1 : n < 15 ? 2 : 3,
     escuro: n >= 7 && (n % 3 === 1 || n >= 18),
-    velInimigo: 2.1 + n * 0.09,                        // casas por segundo (o Wichtel anda a 6)
-    cacador: n >= 12 ? 0.55 : n >= 6 ? 0.3 : 0.1,       // chance de o Pelznickel ir atrás do jogador
+    velInimigo: 2.1 + n * 0.09,                        // casas por segundo (o duende anda a 6)
+    cacador: n >= 12 ? 0.55 : n >= 6 ? 0.3 : 0.1,       // chance de o Bicho Peludo ir atrás do jogador
     lacos: n < 4 ? 0.15 : 0.5,                          // becos abertos, para dar por onde fugir
   };
 }
@@ -188,7 +188,7 @@ function motorLabirinto(canvas, cfg, { aoMudar, fim, falha }) {
     vidas--;
     Som.erro();
     aoMudar(pegos.filter(Boolean).length, vidas);
-    if (vidas <= 0) { rodando = false; falha('O Pelznickel (ajudante bravo do São Nicolau) pegou você três vezes.'); return; }
+    if (vidas <= 0) { rodando = false; falha('O Bicho Peludo pegou você três vezes.'); return; }
     Object.assign(jog, { x: jog.ix, y: jog.iy, dir: 0, prox: 0, t: 0 });
     inimigos.forEach((e) => Object.assign(e, { x: e.ix, y: e.iy, dir: 0, t: 0 }));
     distJog = null;
@@ -329,16 +329,16 @@ function telaLabirinto() {
       const ordem = [...dados.jogadores].sort((a, b) => totalDe(b) - totalDe(a));
       const lider = ordem.length > 1 && totalDe(ordem[0]) > totalDe(ordem[1]) ? ordem[0].id : null;
       raiz.innerHTML = `<section class="tela">
-        <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${de('Wichtel-Labyrinth')}</div><h1>Labirinto do Wichtel</h1></div></header>
+        <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><h1>Labirinto do Duende</h1></div></header>
         <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
           ${Arte.wichtel(64)}
-          <p class="nota"><b>Para jogar sozinho.</b> Leve o ${de('Wichtel')} pelo labirinto até a casa. São <b>${LAB_FASES} fases</b>, cada vez mais difíceis.</p>
+          <p class="nota"><b>Para jogar sozinho.</b> Leve o duende pelo labirinto até a casa. São <b>${LAB_FASES} fases</b>, cada vez mais difíceis.</p>
         </div>
         <ol class="como-jogar">
           <li>Escreva o seu nome e toque em Entrar. Cada jogador tem as suas próprias fases.</li>
           <li>Para andar, deslize o dedo no labirinto ou toque nas setas. O duende anda até bater em uma parede.</li>
-          <li>Chegue à <b>casa</b> para passar de fase. No caminho, pegue os 3 corações de ${de('Lebkuchen')}.</li>
-          <li>A partir da fase 4, fuja do ${de('Pelznickel')}: se ele encostar 3 vezes, a fase recomeça.</li>
+          <li>Chegue à <b>casa</b> para passar de fase. No caminho, pegue os 3 corações de pão de mel.</li>
+          <li>A partir da fase 4, fuja do Bicho Peludo: se ele encostar 3 vezes, a fase recomeça.</li>
         </ol>
         <h2 class="secao">Quem vai jogar?</h2>
         <div class="jogadores">
@@ -389,7 +389,7 @@ function telaLabirinto() {
       raiz.innerHTML = `<section class="tela">
         <header class="topo">
           <button class="icone-btn" id="voltar" aria-label="Voltar para os jogadores">${Arte.i('voltar')}</button>
-          <div style="flex:1;min-width:0"><div class="sub">Labirinto do ${de('Wichtel')}</div><h1>${esc(j.nome)}</h1></div>
+          <div style="flex:1;min-width:0"><div class="sub">Labirinto do Duende</div><h1>${esc(j.nome)}</h1></div>
           <span class="contador" role="img" aria-label="${totalDe(j)} de ${LAB_FASES * 3} corações">${Arte.coracao(20)} ${totalDe(j)}/${LAB_FASES * 3}</span>
         </header>
         <div class="fases">
@@ -399,7 +399,7 @@ function telaLabirinto() {
             const est = feita ? 'feita' : livre ? 'atual' : 'travada';
             return `<button class="fase ${est} ${cfg.escuro ? 'noite' : ''}" data-n="${n}" style="--i:${i}" aria-label="Fase ${n}${cfg.escuro ? ', de noite' : ''}${feita ? `, ${feita} de 3 corações` : livre ? '' : ', fechada'}" ${livre ? '' : 'aria-disabled="true"'}>
               <span class="fase-num">${n}</span>
-              ${feita ? Arte.coracoes(feita, 3, 13) : `<span class="fase-tag">${cfg.escuro ? 'noite' : cfg.inimigos && n === 4 ? 'Pelznickel' : '&nbsp;'}</span>`}
+              ${feita ? Arte.coracoes(feita, 3, 13) : `<span class="fase-tag">${cfg.escuro ? 'noite' : cfg.inimigos && n === 4 ? 'bicho' : '&nbsp;'}</span>`}
             </button>`;
           }).join('')}
         </div>
@@ -422,11 +422,11 @@ function telaLabirinto() {
       raiz.innerHTML = `<section class="tela lab-tela">
         <header class="topo">
           <button class="icone-btn" id="voltar" aria-label="Voltar para as fases">${Arte.i('voltar')}</button>
-          <div style="flex:1;min-width:0"><div class="sub">${esc(j.nome)} · Labirinto do Wichtel</div><h1>Fase ${n}${cfg.escuro ? ' · noite' : ''}</h1></div>
+          <div style="flex:1;min-width:0"><div class="sub">${esc(j.nome)} · Labirinto do Duende</div><h1>Fase ${n}${cfg.escuro ? ' · noite' : ''}</h1></div>
           <button class="icone-btn" id="som" aria-label="Ligar ou desligar o som">${Arte.i(Som.ligado ? 'som' : 'mudo')}</button>
         </header>
         <div class="lab-hud"><span id="hud-c"></span><span id="hud-v"></span></div>
-        <div class="lab-palco"><canvas id="lab" role="img" aria-label="Labirinto. Use as setas para levar o Wichtel até a casa."></canvas></div>
+        <div class="lab-palco"><canvas id="lab" role="img" aria-label="Labirinto. Use as setas para levar o duende até a casa."></canvas></div>
         <div class="dpad">
           <button class="icone-btn" data-d="${N}" aria-label="Para cima" style="grid-area:c">${Arte.i('voltar', 30).replace('<svg', '<svg style="transform:rotate(90deg)"')}</button>
           <button class="icone-btn" data-d="${O}" aria-label="Para a esquerda" style="grid-area:e">${Arte.i('voltar', 30)}</button>
@@ -445,11 +445,11 @@ function telaLabirinto() {
           guardar();
           Som.vitoria();
           Confete.estourar(pegos === 3 ? 160 : 80);
-          modal(`<div><h2 class="destaque">Geschafft!</h2><p class="sub">é “conseguiu!” em alemão</p></div>
+          modal(`<div><h2 class="destaque">Conseguiu!</h2></div>
             <div>${Arte.coracoes(coracoes, 3, 48)}</div>
             <p>${pegos === 3 ? 'Fase gabaritada: todos os corações chegaram em casa!' : pegos ? `Você levou ${pegos} de 3 corações para casa.` : 'Você chegou em casa! Da próxima vez, tente pegar os corações no caminho.'}</p>
             <div class="modal-acoes">
-              ${n < LAB_FASES ? '<button class="btn" id="proxima" data-foco>Próxima fase</button>' : '<p class="destaque">Você terminou todas as fases. Wunderbar! <span class="trad">(Maravilhoso!)</span></p>'}
+              ${n < LAB_FASES ? '<button class="btn" id="proxima" data-foco>Próxima fase</button>' : '<p class="destaque">Você terminou todas as fases. Maravilhoso!</p>'}
               ${coracoes < 3 ? '<button class="btn sec peq" id="denovo" style="align-self:center">Tentar 3 corações</button>' : ''}
               <button class="btn sec peq" id="lista" style="align-self:center">Ver as fases</button>
             </div>`, (f) => {
@@ -476,9 +476,9 @@ function telaLabirinto() {
       $('#voltar').onclick = () => ir('fases', j);
       $('#som').onclick = (e) => { e.currentTarget.innerHTML = Arte.i(Som.alternar() ? 'som' : 'mudo'); };
 
-      const dica = n === 1 ? 'Deslize o dedo no labirinto, toque nas setas ou use o teclado. O Wichtel (duende de Natal, em alemão) anda até encontrar uma parede.'
-        : n === 4 ? 'Cuidado: o Pelznickel (o ajudante bravo do São Nicolau, em alemão) apareceu! Se ele encostar em você, é susto e volta para o começo.'
-        : n === 7 ? 'Fase de noite: só dá para ver perto do Wichtel. A janelinha acesa mostra onde fica a casa.'
+      const dica = n === 1 ? 'Deslize o dedo no labirinto, toque nas setas ou use o teclado. O duende anda até encontrar uma parede.'
+        : n === 4 ? 'Cuidado: o Bicho Peludo apareceu! Se ele encostar em você, é susto e volta para o começo.'
+        : n === 7 ? 'Fase de noite: só dá para ver perto do duende. A janelinha acesa mostra onde fica a casa.'
         : cfg.escuro ? 'Outra fase de noite. Siga a janelinha acesa!' : 'Pegue os 3 corações e chegue à casa.';
       modal(`<div><p class="sub">${esc(j.nome)}</p><h2>Fase ${n}</h2></div><p>${dica}</p>
         <p class="nota"><b>O que fazer:</b> chegue à casa para passar de fase e pegue os corações no caminho. Para andar, deslize o dedo ou toque nas setas.</p>

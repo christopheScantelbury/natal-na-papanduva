@@ -1,5 +1,5 @@
 'use strict';
-/* Jogo dos Erros (Fehlersuche): dois desenhos quase iguais. O de cima está certo, o de baixo
+/* Jogo dos Erros: dois desenhos quase iguais. O de cima está certo, o de baixo
    tem erros escondidos. Cada quadro tem uma lista de erros possíveis e, a cada partida, o jogo
    sorteia alguns deles: dá para jogar o mesmo quadro de novo sem decorar as respostas. */
 
@@ -39,7 +39,7 @@ const CENAS_ERROS = (() => {
   return [
     /* ---------- 1. A casa ---------- */
     {
-      id: 'casa', nome: 'A casa', de: 'Fachwerkhaus',
+      id: 'casa', nome: 'A casa',
       erros: [
         { id: 'sol', x: 258, y: 34, r: 27, txt: 'O sol perdeu os raios.' },
         { id: 'ave', x: 195, y: 22, r: 18, txt: 'Apareceu mais um passarinho.' },
@@ -77,7 +77,7 @@ const CENAS_ERROS = (() => {
 
     /* ---------- 2. A árvore ---------- */
     {
-      id: 'arvore', nome: 'A árvore', de: 'Tannenbaum',
+      id: 'arvore', nome: 'A árvore',
       erros: [
         { id: 'ponta', x: 165, y: 18, r: 18, txt: 'A estrela da ponta ficou vermelha.' },
         { id: 'bola1', x: 180, y: 90, r: 17, txt: 'Uma bola mudou de cor.' },
@@ -109,7 +109,7 @@ const CENAS_ERROS = (() => {
 
     /* ---------- 3. A ceia ---------- */
     {
-      id: 'ceia', nome: 'A ceia', de: 'Festtafel',
+      id: 'ceia', nome: 'A ceia',
       erros: [
         { id: 'quadro', x: 50, y: 42, r: 22, txt: 'O coração do quadro virou estrela.' },
         { id: 'bandeira', x: 190, y: 30, r: 18, txt: 'Uma bandeirinha mudou de cor.' },
@@ -118,7 +118,7 @@ const CENAS_ERROS = (() => {
         { id: 'laco', x: 150, y: 116, r: 17, txt: 'A guirlanda perdeu o laço.' },
         { id: 'paes', x: 80, y: 104, r: 17, txt: 'Comeram um pão de mel.' },
         { id: 'caneca', x: 232, y: 104, r: 19, txt: 'A caneca mudou de cor.' },
-        { id: 'brezel', x: 274, y: 107, r: 17, txt: 'O Brezel (pão em forma de laço) sumiu.' },
+        { id: 'brezel', x: 274, y: 107, r: 17, txt: 'A rosquinha sumiu.' },
         { id: 'toalha', x: 201, y: 160, r: 17, txt: 'Um coração da toalha virou estrela.' },
       ],
       desenhar: (e) => {
@@ -152,7 +152,7 @@ const CENAS_ERROS = (() => {
 
     /* ---------- 4. Os brinquedos ---------- */
     {
-      id: 'oficina', nome: 'O duende', de: 'Werkstatt',
+      id: 'oficina', nome: 'O duende',
       erros: [
         { id: 'enfeite', x: 40, y: 28, r: 20, txt: 'A estrela da parede virou coração.' },
         { id: 'pompom', x: 122, y: 76, r: 18, txt: 'O gorro perdeu o pompom.' },
@@ -192,7 +192,7 @@ const CENAS_ERROS = (() => {
 
     /* ---------- 5. A feira ---------- */
     {
-      id: 'feira', nome: 'A feira', de: 'Weihnachtsmarkt',
+      id: 'feira', nome: 'A feira',
       erros: [
         { id: 'lua', x: 40, y: 30, r: 20, txt: 'A lua cheia virou meia-lua.' },
         { id: 'placa', x: 150, y: 33, r: 20, txt: 'O coração da placa virou estrela.' },
@@ -236,7 +236,7 @@ const CENAS_ERROS = (() => {
 
     /* ---------- 6. A noite ---------- */
     {
-      id: 'noite', nome: 'A noite', de: 'Heilige Nacht',
+      id: 'noite', nome: 'A noite',
       erros: [
         { id: 'estrela', x: 150, y: 24, r: 17, txt: 'Sumiu uma estrela do céu.' },
         { id: 'cometa', x: 196, y: 49, r: 18, txt: 'A estrela cadente sumiu.' },
@@ -300,7 +300,7 @@ function telaErros() {
       raiz.innerHTML = `<section class="tela">
         <header class="topo">
           <a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a>
-          <div style="flex:1;min-width:0"><div class="sub">${de('Fehlersuche')}</div><h1>Jogo dos Erros</h1></div>
+          <div style="flex:1;min-width:0"><h1>Jogo dos Erros</h1></div>
           <span class="contador" role="img" aria-label="${total()} de ${CENAS_ERROS.length * 3} corações">${Arte.coracao(20)} ${total()}/${CENAS_ERROS.length * 3}</span>
         </header>
         <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
@@ -352,7 +352,7 @@ function telaErros() {
       raiz.innerHTML = `<section class="tela erros-tela">
         <header class="topo">
           <button class="icone-btn" id="voltar" aria-label="Voltar para os quadros">${Arte.i('voltar')}</button>
-          <div style="flex:1;min-width:0"><div class="sub">${de(cena.de)}</div><h1>${i + 1}. ${cena.nome}</h1></div>
+          <div style="flex:1;min-width:0"><div class="sub">Quadro ${i + 1} de ${CENAS_ERROS.length}</div><h1>${cena.nome}</h1></div>
           <button class="icone-btn" id="som" aria-label="Ligar ou desligar o som">${Arte.i(Som.ligado ? 'som' : 'mudo')}</button>
         </header>
         <div class="lab-hud"><span class="erros-pontos" id="err-pontos" role="img"></span><span id="err-cor"></span></div>
@@ -382,11 +382,11 @@ function telaErros() {
         Som.vitoria();
         Confete.estourar(cor === 3 ? 160 : 80);
         const ultimo = i === CENAS_ERROS.length - 1;
-        modal(`<div><h2 class="destaque">Geschafft!</h2><p class="sub">é “conseguiu!” em alemão</p></div>
+        modal(`<div><h2 class="destaque">Conseguiu!</h2></div>
           <div>${Arte.coracoes(cor, 3, 48)}</div>
           <p>${deslizes === 0 ? `Perfeito: os ${erros.length} erros sem nenhum deslize!` : `Você achou os ${erros.length} erros com ${deslizes} ${deslizes === 1 ? 'deslize' : 'deslizes'}.`}</p>
           <div class="modal-acoes">
-            ${ultimo ? `<p class="destaque">Você passou por todos os quadros. Wunderbar! <span class="trad">(Maravilhoso!)</span></p>` : '<button class="btn" id="proximo" data-foco>Próximo quadro</button>'}
+            ${ultimo ? `<p class="destaque">Você passou por todos os quadros. Maravilhoso!</p>` : '<button class="btn" id="proximo" data-foco>Próximo quadro</button>'}
             <button class="btn sec peq" id="denovo" style="align-self:center">Jogar de novo com outros erros</button>
             <button class="btn sec peq" id="lista" style="align-self:center">Ver os quadros</button>
           </div>`, (f) => {
@@ -454,7 +454,7 @@ function telaErros() {
       App.limpar = () => { esperas.forEach(clearTimeout); App.partida = null; };
       atualizar();
 
-      modal(`<div><p class="sub">Quadro ${i + 1} de ${CENAS_ERROS.length} · ${de(cena.de)}</p><h2>${cena.nome}</h2></div>
+      modal(`<div><p class="sub">Quadro ${i + 1} de ${CENAS_ERROS.length}</p><h2>${cena.nome}</h2></div>
         <p><b>O que fazer:</b> achar os <b>${erros.length} erros</b> do desenho de baixo. Compare com o de cima e toque em cada diferença.</p>
         <p class="nota">Toque errado e dica são deslizes. Com até 1 deslize você ganha 3 corações.</p>
         <div class="modal-acoes"><button class="btn" id="valendo" data-foco>Jogar!</button></div>`,

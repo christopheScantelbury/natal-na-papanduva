@@ -1,12 +1,12 @@
 'use strict';
-/* Caça ao Tesouro (Schatzsuche): a tela mostra a pista (charada, foto ou os dois), as crianças
-   acham o bilhete escondido pela casa e digitam a palavra secreta em alemão para seguir adiante.
+/* Caça ao Tesouro: a tela mostra a pista (charada, foto ou os dois), as crianças
+   acham o bilhete escondido pela casa e digitam a palavra secreta (em português) para seguir adiante.
    Entre uma pista e outra, um desafio relâmpago para o time. */
 
-const PALAVRAS = [
-  ['STERN', 'estrela'], ['KERZE', 'vela'], ['ENGEL', 'anjo'], ['BAUM', 'árvore'], ['GLOCKE', 'sino'], ['HERZ', 'coração'],
-  ['SCHNEE', 'neve'], ['APFEL', 'maçã'], ['NUSS', 'noz'], ['KUCHEN', 'bolo'], ['LICHT', 'luz'], ['FREUDE', 'alegria'],
-];
+const PALAVRAS = ['ESTRELA', 'VELA', 'ANJO', 'PINHEIRO', 'SINO', 'PRESENTE', 'FESTA', 'DUENDE', 'BISCOITO', 'BOLO', 'LUZ', 'ALEGRIA'];
+/* As primeiras versões usavam palavras em alemão. Caças já guardadas ou enviadas por link passam para as de agora. */
+const PALAVRAS_ANTIGAS = ['STERN', 'KERZE', 'ENGEL', 'BAUM', 'GLOCKE', 'HERZ', 'SCHNEE', 'APFEL', 'NUSS', 'KUCHEN', 'LICHT', 'FREUDE'];
+const palavraAtual = (p) => { const i = PALAVRAS_ANTIGAS.indexOf(p); return i < 0 ? p : PALAVRAS[i]; };
 const SUGESTOES = [
   ['Geladeira', 'Sou fria por dentro e guardo o que é gostoso. Abra a minha porta com jeito cuidadoso!', 'Fica na cozinha.'],
   ['Árvore de Natal', 'Tenho luzes, enfeites e uma estrela na ponta. Procure aos meus pés: a pista te encontra!', 'É onde ficam os presentes.'],
@@ -20,11 +20,11 @@ const SUGESTOES = [
 /* Desafios próprios da caça: rápidos, em time, sem precisar de nada */
 const DESAFIOS_CACA = [
   'Todos juntos: 5 pulos de sapo antes de sair correndo!',
-  'Andem até o próximo esconderijo na ponta dos pés, como um Wichtel (duende de Natal, em alemão).',
-  'Gritem “Schatz!” (tesouro, em alemão) três vezes, bem alto!',
+  'Andem até o próximo esconderijo na ponta dos pés, como um duende de Natal.',
+  'Gritem “Tesouro!” três vezes, bem alto!',
   'Deem as mãos e girem uma volta inteira.',
   'Façam a dança da vitória por 5 segundos.',
-  'Contem até três em alemão: eins, zwei, drei!',
+  'Contem de 10 até 1 bem alto, como um foguete!',
   'Batam 10 palmas no mesmo ritmo.',
   'Um imita um bicho e o outro adivinha qual é.',
   'Fiquem parados como estátuas enquanto um adulto conta até 5.',
@@ -71,7 +71,13 @@ const Fotos = {
 function lerTesouro() {
   const t = Store.get('tesouro', null) || { etapas: [] };
   if (t.desafios === undefined) t.desafios = true;
-  t.etapas.forEach((e) => { if (!e.id) e.id = novoId(); if (e.dica === undefined) e.dica = ''; });
+  let mudou = false;
+  t.etapas.forEach((e) => {
+    if (!e.id) e.id = novoId();
+    if (e.dica === undefined) e.dica = '';
+    if (palavraAtual(e.palavra) !== e.palavra || 'sentido' in e) { e.palavra = palavraAtual(e.palavra); delete e.sentido; mudou = true; }
+  });
+  if (mudou) Store.set('tesouro', t);
   return t;
 }
 
@@ -81,21 +87,21 @@ function telaTesouro() {
   const guardar = () => Store.set('tesouro', t);
   const novaPalavra = () => {
     const usadas = t.etapas.map((e) => e.palavra);
-    const livres = PALAVRAS.filter((p) => !usadas.includes(p[0]));
+    const livres = PALAVRAS.filter((p) => !usadas.includes(p));
     return escolher(livres.length ? livres : PALAVRAS);
   };
-  const nova = (local = '', pista = '', dica = '') => { const [palavra, sentido] = novaPalavra(); return { id: novoId(), local, pista, dica, palavra, sentido }; };
+  const nova = (local = '', pista = '', dica = '') => ({ id: novoId(), local, pista, dica, palavra: novaPalavra() });
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
   raiz.innerHTML = `<section class="tela">
-    <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${de('Schatzsuche')}</div><h1>Caça ao Tesouro</h1></div></header>
+    <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><h1>Caça ao Tesouro</h1></div></header>
     <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
       ${Arte.bau(70)}
       <p class="nota"><b>Quem prepara é um adulto.</b> As crianças seguem as pistas pela casa, de bilhete em bilhete, até achar o tesouro.</p>
     </div>
     <ol class="como-jogar">
       <li>Para cada esconderijo, escreva uma <b>charada</b> ou tire uma <b>foto-pista</b> do lugar.</li>
-      <li>Toque em <b>Imprimir bilhetes</b>. Cada bilhete tem uma palavra secreta em alemão, com a tradução.</li>
+      <li>Toque em <b>Imprimir bilhetes</b>. Cada bilhete tem uma palavra secreta, em português.</li>
       <li>Esconda o bilhete 1 no lugar da pista 1, o bilhete 2 no lugar da pista 2, e assim por diante. O último fica junto com o tesouro.</li>
       <li>Toque em <b>Começar a caça</b> e entregue o celular para as crianças.</li>
     </ol>
@@ -105,7 +111,7 @@ function telaTesouro() {
       <button class="btn sec peq" id="sugerir">Sugerir charadas</button>
     </div>
     <label class="cartao opcao-linha"><input type="checkbox" id="desafios" ${t.desafios ? 'checked' : ''}>
-      <span><b>Desafios relâmpago</b><br><span class="nota">Entre uma pista e outra, um desafio rápido para o time (pulos, palavras em alemão, dança da vitória…).</span></span></label>
+      <span><b>Desafios relâmpago</b><br><span class="nota">Entre uma pista e outra, um desafio rápido para o time (pulos, palmas, dança da vitória…).</span></span></label>
     <div class="espaco"></div>
     <button class="btn sec" id="imprimir">Imprimir bilhetes</button>
     <button class="btn" id="jogar">Começar a caça</button>
@@ -135,7 +141,7 @@ function telaTesouro() {
         </div>
         <div><label class="rotulo" for="dic-${i}">Dica extra, se pedirem ajuda (opcional)</label>
           <input class="campo" id="dic-${i}" data-campo="dica" maxlength="90" placeholder="Ex.: fica na cozinha" value="${esc(e.dica)}"></div>
-        <div class="etapa-palavra"><span>Palavra secreta: <b>${esc(e.palavra)}</b> (${esc(e.sentido)})</span><button class="link-btn" data-acao="trocar">Trocar</button></div>
+        <div class="etapa-palavra"><span>Palavra secreta: <b>${esc(e.palavra)}</b></span><button class="link-btn" data-acao="trocar">Trocar</button></div>
       </li>`;
     }).join('') : '<li class="vazio">Nenhum esconderijo ainda. Toque em “Sugerir charadas” para começar rápido!</li>';
     $('#add').disabled = n >= MAX_ETAPAS;
@@ -170,7 +176,7 @@ function telaTesouro() {
     const acao = botao.dataset.acao;
     if (acao === 'remover') { Fotos.apagar(t.etapas[i].id); t.etapas.splice(i, 1); }
     if (acao === 'sem-foto') Fotos.apagar(t.etapas[i].id);
-    if (acao === 'trocar') { const [palavra, sentido] = novaPalavra(); Object.assign(t.etapas[i], { palavra, sentido }); }
+    if (acao === 'trocar') t.etapas[i].palavra = novaPalavra();
     Som.toque();
     guardar();
     desenhar();
@@ -207,7 +213,7 @@ function telaTesouro() {
       <p>Recorte cada bilhete na linha tracejada, jogue fora o canhoto de cima e esconda o bilhete no lugar indicado. Depois abra o app e toque em “Começar a caça”.</p>
       ${t.etapas.map((e, i) => `<div class="bilhete">
         <div class="bilhete-canhoto">Bilhete ${i + 1} · esconda em: <b>${esc(e.local.trim() || 'lugar da pista ' + (i + 1))}</b>${i === n - 1 ? ' · junto com o tesouro' : ''}</div>
-        <div class="bilhete-corpo"><small>Caça ao Tesouro · palavra secreta ${i + 1}</small><strong>${esc(e.palavra)}</strong><span>quer dizer “${esc(e.sentido)}” em alemão</span></div>
+        <div class="bilhete-corpo"><small>Caça ao Tesouro · palavra secreta ${i + 1}</small><strong>${esc(e.palavra)}</strong><span>digitem esta palavra no app</span></div>
       </div>`).join('')}`;
     window.print();
   };
@@ -221,7 +227,7 @@ function telaTesouro() {
     const semTexto = t.etapas.findIndex((e) => !e.pista.trim());
     if (semTexto !== -1) return avisar(`As fotos não cabem no link: escreva também uma charada no esconderijo ${semTexto + 1}.`);
     const mandar = () => {
-      const token = Convite.codificar({ v: 2, t: 'caca', d: t.desafios ? 1 : 0, e: t.etapas.map((e) => [e.pista.trim(), e.palavra, e.sentido, (e.dica || '').trim()]) });
+      const token = Convite.codificar({ v: 2, t: 'caca', d: t.desafios ? 1 : 0, e: t.etapas.map((e) => [e.pista.trim(), e.palavra, '', (e.dica || '').trim()]) });
       if (local) avisar('Em modo de teste o link só abre neste computador.');
       enviarLink('Caça ao Tesouro', 'A Caça ao Tesouro do Natal na Papanduva está pronta! Abra o link para começar:', location.origin + location.pathname + '#/t/' + token);
     };
@@ -235,7 +241,7 @@ function telaCacaLocal() {
   const t = lerTesouro();
   if (t.etapas.length < MIN_ETAPAS) { location.hash = '#/tesouro'; return; }
   jogarCaca({
-    etapas: t.etapas.map((e) => ({ pista: e.pista.trim(), palavra: e.palavra, sentido: e.sentido, dica: (e.dica || '').trim(), foto: Fotos.ler(e.id) })),
+    etapas: t.etapas.map((e) => ({ pista: e.pista.trim(), palavra: e.palavra, dica: (e.dica || '').trim(), foto: Fotos.ler(e.id) })),
     desafios: t.desafios, chave: 'caca.local', sair: '#/tesouro',
   });
 }
@@ -249,7 +255,7 @@ function telaCaca(token) {
     return;
   }
   jogarCaca({
-    etapas: d.e.map(([pista, palavra, sentido, dica]) => ({ pista, palavra, sentido, dica: dica || '', foto: null })),
+    etapas: d.e.map(([pista, palavra, , dica]) => ({ pista, palavra: palavraAtual(palavra), dica: dica || '', foto: null })),
     desafios: d.d !== 0, chave: 'caca.' + resumo(token), sair: '#/',
   });
 }
@@ -268,8 +274,8 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
         ${Arte.faixa}
         <div class="espaco"></div>
         ${Arte.bau(150)}
-        <div><p class="frohe">Schatzsuche!</p><p class="sub">é “caça ao tesouro” em alemão</p></div>
-        <p class="chamada">Um <b>Wichtel</b> <span class="trad">(duende de Natal)</span> escondeu um tesouro pela casa! São <b>${n} pistas</b> até o tesouro.</p>
+        <div><p class="frohe">Caça ao Tesouro!</p></div>
+        <p class="chamada">Um <b>duende de Natal</b> escondeu um tesouro pela casa! São <b>${n} pistas</b> até o tesouro.</p>
         <ol class="como-jogar">
           <li>Leiam a pista na tela: é uma charada ou a foto de um lugar da casa.</li>
           <li>Corram até esse lugar e procurem o <b>bilhete escondido</b>.</li>
@@ -290,7 +296,7 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
       raiz.innerHTML = `<section class="tela">
         <header class="detetive">
           ${Arte.wichtel(54)}
-          <div style="flex:1;min-width:0"><div class="sub">${de('Schatzsuche')}</div><h1>Pista ${st.i + 1} de ${n}</h1></div>
+          <div style="flex:1;min-width:0"><div class="sub">Caça ao Tesouro</div><h1>Pista ${st.i + 1} de ${n}</h1></div>
         </header>
         <div class="rastro" role="img" aria-label="Pista ${st.i + 1} de ${n}">
           ${etapas.map((_, i) => `<i class="${i < st.i ? 'on' : i === st.i ? 'agora' : ''}"></i>`).join('')}${Arte.bau(40)}
@@ -347,8 +353,8 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
         Som.vitoria();
         Confete.estourar(70);
         const desafio = desafios ? baralho[(st.i - 1) % baralho.length] : '';
-        modal(`<div><h2 class="destaque">Richtig!</h2><p class="sub">é “certo!” em alemão</p></div>
-          <p><b>${esc(e.palavra)}</b> quer dizer “${esc(e.sentido)}”.</p>
+        modal(`<div><h2 class="destaque">Certo!</h2></div>
+          <p>A palavra secreta era <b>${esc(e.palavra)}</b>.</p>
           ${desafio ? `<div class="pista"><b>Desafio relâmpago:</b> ${esc(desafio)}</div>` : ''}
           <div class="modal-acoes"><button class="btn" id="proxima" data-foco>${desafio ? 'Feito! Próxima pista' : 'Próxima pista'}</button></div>`,
         (f) => { $('#proxima', f).onclick = () => ir('etapa'); }, { fechavel: false });
@@ -365,14 +371,14 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
       const coracoes = st.dicas === 0 && st.falhas <= 2 ? 3 : st.dicas <= 2 && st.falhas <= 5 ? 2 : 1;
       raiz.innerHTML = `<section class="tela centro">
         ${Arte.faixa}
-        <div><p class="frohe">Schatz gefunden!</p><p class="sub">é “tesouro encontrado” em alemão</p></div>
+        <div><p class="frohe">Parabéns!</p></div>
         ${Arte.bau(160)}
         <h1 class="grande">Vocês acharam o tesouro!</h1>
         <div>${Arte.coracoes(coracoes, 3, 44)}</div>
         <p class="chamada">${minutos ? `A caça durou <b>${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}</b>, com ` : 'Com '}<b>${st.dicas} ${st.dicas === 1 ? 'dica pedida' : 'dicas pedidas'}</b>.</p>
         <div class="cartao" style="width:100%;text-align:left">
-          <h2>Palavras que vocês aprenderam</h2>
-          <ul class="palavras">${etapas.map((e) => `<li><b>${esc(e.palavra)}</b> ${esc(e.sentido)}</li>`).join('')}</ul>
+          <h2>Palavras secretas que vocês acharam</h2>
+          <ul class="palavras">${etapas.map((e) => `<li><b>${esc(e.palavra)}</b></li>`).join('')}</ul>
         </div>
         <div class="espaco"></div>
         <div class="acoes">
