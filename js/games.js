@@ -3,11 +3,49 @@
    e devolve uma função que cancela seus temporizadores. nivel: 'f' fácil, 'm' médio. */
 
 const MISSOES = [
-  { id: 'memoria', nome: 'Memória dos Biscoitos', simbolo: '🍪', como: 'Vire as cartas e encontre os pares de delícias e enfeites do Natal alemão. Quanto menos tentativas, mais corações!' },
-  { id: 'chuva', nome: 'Chuva de Lebkuchen', simbolo: '🥨', como: 'Pegue os biscoitos e presentes que caem do céu antes que o tempo acabe. Só não pegue o carvão do Pelznickel!', trad: 'Lebkuchen é o pão de mel alemão · Pelznickel é o ajudante bravo do São Nicolau' },
-  { id: 'intruso', nome: 'O Wichtel Escondido', simbolo: '🔎', como: 'Um desenho é diferente dos outros: é ali que o Wichtel se escondeu. Encontre em todas as rodadas!', trad: 'Wichtel é o duende de Natal, em alemão' },
-  { id: 'familia', nome: 'Tarefas do Nikolaus', simbolo: '🎅', como: 'Agora é fora da tela! Cumpra 3 tarefas com a família. Um adulto confirma cada uma.', trad: 'Nikolaus é o São Nicolau, o Papai Noel alemão' },
-  { id: 'luzes', nome: 'Velas do Advento', simbolo: '🕯️', como: 'As quatro velas da coroa do Advento acendem em uma ordem. Preste atenção e repita a sequência!' },
+  { id: 'memoria', nome: 'Memória dos Biscoitos', simbolo: '🍪',
+    objetivo: (n) => `encontrar os ${n === 'm' ? 8 : 6} pares de figuras iguais.`,
+    passos: () => [
+      'Toque em uma carta para virar e ver a figura.',
+      'Toque em outra carta. Se as duas figuras forem iguais, o par fica aberto.',
+      'Se forem diferentes, elas viram de novo. Guarde na memória onde cada uma estava!',
+    ],
+    coracoes: 'Quanto menos tentativas, mais corações.' },
+  { id: 'chuva', nome: 'Chuva de Lebkuchen', simbolo: '🥨',
+    objetivo: (n) => `pegar ${n === 'm' ? 15 : 10} guloseimas antes de o tempo acabar.`,
+    passos: () => [
+      'Biscoitos, presentes e maçãs caem do alto. Toque neles para pegar: cada um vale 1 ponto.',
+      'Não toque no carvão (a bola preta 🌑): ele tira 1 ponto.',
+      'A barra no alto é o tempo. Pegue todas antes de a barra esvaziar.',
+    ],
+    coracoes: 'Quanto mais rápido terminar, mais corações.',
+    trad: 'Lebkuchen é o pão de mel alemão · o carvão é do Pelznickel, o ajudante bravo do São Nicolau' },
+  { id: 'intruso', nome: 'O Wichtel Escondido', simbolo: '🔎',
+    objetivo: () => 'achar o desenho diferente dos outros em cada rodada.',
+    passos: (n) => [
+      'Aparecem vários desenhos iguais e apenas um diferente.',
+      'Toque no desenho diferente: é ali que o Wichtel se escondeu.',
+      `São ${n === 'm' ? 6 : 5} rodadas, e os desenhos vão ficando mais parecidos.`,
+    ],
+    coracoes: 'Sem tocar em nenhum desenho errado, ganha 3 corações.',
+    trad: 'Wichtel é o duende de Natal, em alemão' },
+  { id: 'familia', nome: 'Tarefas do Nikolaus', simbolo: '🎅',
+    objetivo: () => 'cumprir 3 tarefas de verdade, fora do celular.',
+    passos: () => [
+      'Leia a tarefa que aparece na tela e faça de verdade, com a família.',
+      'Terminou? Chame um adulto: ele segura o botão verde até encher, para confirmar.',
+      'Não gostou de uma tarefa? Dá para trocar até 2 vezes.',
+    ],
+    coracoes: 'Cumprindo as 3 tarefas, ganha 3 corações.',
+    trad: 'Nikolaus é o São Nicolau, o Papai Noel alemão' },
+  { id: 'luzes', nome: 'Velas do Advento', simbolo: '🕯️',
+    objetivo: () => 'repetir a ordem em que as velas acendem.',
+    passos: (n) => [
+      'Primeiro só observe: as velas acendem uma de cada vez.',
+      'Quando aparecer “Sua vez!”, toque nas velas na mesma ordem.',
+      `A cada acerto entra mais uma vela, até a sequência chegar a ${n === 'm' ? 6 : 4}.`,
+    ],
+    coracoes: 'Sem errar nenhuma vez, ganha 3 corações.' },
 ];
 
 const Jogos = {};
@@ -20,7 +58,7 @@ Jogos.memoria = function (el, { nivel }, { fim }) {
   let abertas = [], achados = 0, tentativas = 0, travado = false;
   const esperas = [];
   el.innerHTML = `
-    <p class="jogo-dica">Encontre os ${pares} pares!</p>
+    <p class="jogo-dica">Vire duas cartas por vez e encontre os ${pares} pares iguais.</p>
     <div class="mem-grade ${pares === 8 ? 'g4' : ''}">
       ${cartas.map((f, i) => `<button class="mem-carta" data-i="${i}" aria-label="Carta ${i + 1}"><span class="mem-frente">${Arte.coracao(34)}</span><span class="mem-verso">${f}</span></button>`).join('')}
     </div>
@@ -63,6 +101,7 @@ Jogos.chuva = function (el, { nivel }, { fim, falha }) {
   let pontos = 0, restante = tempo, acabou = false;
   el.innerHTML = `
     <div class="chuva-topo"><span>Guloseimas: <b id="ch-p">0</b>/${meta}</span><span class="chuva-tempo" role="img" aria-label="Tempo restante"><i id="ch-t"></i></span></div>
+    <p class="jogo-dica">Toque nas guloseimas que caem. Não toque no carvão 🌑!</p>
     <div class="chuva-ceu" id="ch-ceu"></div>`;
   const ceu = $('#ch-ceu', el);
   ceu.style.setProperty('--queda', ceu.clientHeight + 80 + 'px');
@@ -139,7 +178,7 @@ Jogos.intruso = function (el, { nivel }, { fim }) {
     const alvo = Math.floor(Math.random() * lado * lado);
     el.innerHTML = `
       <p class="jogo-placar">Rodada ${r + 1} de ${rodadas.length}</p>
-      <p class="jogo-dica">Onde o Wichtel <span class="trad">(duende de Natal)</span> se escondeu?</p>
+      <p class="jogo-dica">Toque no desenho diferente: o Wichtel <span class="trad">(duende de Natal)</span> se escondeu nele.</p>
       <div class="int-grade ${lado === 5 ? 'c5' : ''}" style="grid-template-columns: repeat(${lado}, 1fr)">
         ${Array.from({ length: lado * lado }, (_, i) => `<button class="int-item" data-i="${i}" aria-label="Desenho ${i + 1}">${i === alvo ? diferente : comum}</button>`).join('')}
       </div>`;
@@ -194,7 +233,7 @@ Jogos.familia = function (el, opcoes, { fim }) {
         <span class="etiqueta kid">Tarefa ${feitos + 1} de ${total}</span>
         <p class="texto">${esc(desafios[pos])}</p>
       </div>
-      <p class="jogo-dica">Cumpriu? Chame um adulto para segurar o botão.</p>
+      <p class="jogo-dica">Fez a tarefa de verdade? Chame um adulto para segurar o botão até encher.</p>
       <button class="btn segurar" id="fam-ok"><i></i><span>Segure para confirmar</span></button>
       <button class="btn sec peq" id="fam-troca" style="align-self:center" ${trocas ? '' : 'disabled'}>Trocar tarefa (${trocas})</button>`;
     const botao = $('#fam-ok', el);
@@ -231,7 +270,7 @@ Jogos.luzes = function (el, { nivel }, { fim }) {
   const depois = (fn, ms) => esperas.push(setTimeout(() => vivo && fn(), ms));
   el.innerHTML = `
     <p class="jogo-placar" id="lz-r"></p>
-    <p class="luz-status" id="lz-s" aria-live="polite">Observe…</p>
+    <p class="luz-status" id="lz-s" aria-live="polite">Observe a ordem das velas…</p>
     <div class="luz-grade">${[0, 1, 2, 3].map((c) => `<button class="luz-pad" data-c="${c}" aria-label="Vela ${nomes[c]}"></button>`).join('')}</div>`;
   const pads = $$('.luz-pad', el);
   const status = (t) => { $('#lz-s', el).textContent = t; };
@@ -243,9 +282,9 @@ Jogos.luzes = function (el, { nivel }, { fim }) {
   function mostrar() {
     vez = false; pos = 0;
     $('#lz-r', el).textContent = `Sequência de ${seq.length} velas (até ${maximo})`;
-    status('Observe…');
+    status('Observe a ordem das velas…');
     seq.forEach((c, i) => depois(() => acender(c), 700 + i * 640));
-    depois(() => { vez = true; status('Sua vez!'); }, 700 + seq.length * 640);
+    depois(() => { vez = true; status('Sua vez! Toque nas velas na mesma ordem.'); }, 700 + seq.length * 640);
   }
   $('.luz-grade', el).addEventListener('pointerdown', (e) => {
     const pad = e.target.closest('.luz-pad');
@@ -255,7 +294,7 @@ Jogos.luzes = function (el, { nivel }, { fim }) {
     if (c !== seq[pos]) {
       vez = false; erros++;
       Som.erro();
-      status('Ops! Olhe de novo…');
+      status('Ops, não era essa! Observe de novo…');
       depois(mostrar, 1100);
       return;
     }

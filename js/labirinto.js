@@ -332,8 +332,14 @@ function telaLabirinto() {
         <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${de('Wichtel-Labyrinth')}</div><h1>Labirinto do Wichtel</h1></div></header>
         <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
           ${Arte.wichtel(64)}
-          <p class="nota">Leve os <b>corações de Lebkuchen</b> <span class="trad">(pão de mel)</span> até a casa enxaimel. São <b>${LAB_FASES} fases</b>: mais adiante aparece o ${de('Pelznickel')} e chegam as fases de noite!</p>
+          <p class="nota"><b>Para jogar sozinho.</b> Leve o ${de('Wichtel')} pelo labirinto até a casa. São <b>${LAB_FASES} fases</b>, cada vez mais difíceis.</p>
         </div>
+        <ol class="como-jogar">
+          <li>Escreva o seu nome e toque em Entrar. Cada jogador tem as suas próprias fases.</li>
+          <li>Para andar, deslize o dedo no labirinto ou toque nas setas. O duende anda até bater em uma parede.</li>
+          <li>Chegue à <b>casa</b> para passar de fase. No caminho, pegue os 3 corações de ${de('Lebkuchen')}.</li>
+          <li>A partir da fase 4, fuja do ${de('Pelznickel')}: se ele encostar 3 vezes, a fase recomeça.</li>
+        </ol>
         <h2 class="secao">Quem vai jogar?</h2>
         <div class="jogadores">
           ${ordem.length ? ordem.map((j) => `<div class="jogador">
@@ -475,6 +481,7 @@ function telaLabirinto() {
         : n === 7 ? 'Fase de noite: só dá para ver perto do Wichtel. A janelinha acesa mostra onde fica a casa.'
         : cfg.escuro ? 'Outra fase de noite. Siga a janelinha acesa!' : 'Pegue os 3 corações e chegue à casa.';
       modal(`<div><p class="sub">${esc(j.nome)}</p><h2>Fase ${n}</h2></div><p>${dica}</p>
+        <p class="nota"><b>O que fazer:</b> chegue à casa para passar de fase e pegue os corações no caminho. Para andar, deslize o dedo ou toque nas setas.</p>
         <div class="modal-acoes"><button class="btn" id="valendo" data-foco>Jogar!</button></div>`,
       (f) => { $('#valendo', f).onclick = () => { fecharModal(); Som.toque(); motor.comecar(); }; }, { fechavel: false });
     },

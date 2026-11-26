@@ -32,8 +32,11 @@ const cmd = async (...args) => (await kv('', textos(args))).result;
 const varios = async (cmds) => resultados(await kv('/pipeline', cmds.map(textos)));
 const transacao = async (cmds) => resultados(await kv('/multi-exec', cmds.map(textos)));
 
-const chaveGrupo = (gid) => 'g:' + gid;
-const chavePessoas = (gid) => 'g:' + gid + ':p';
+// No computador de quem desenvolve (vercel dev) as chaves ganham um prefixo: os testes nunca tocam no grupo de verdade
+const PREFIXO = process.env.NATAL_PREFIXO || (process.env.VERCEL_REGION === 'dev1' ? 'teste:' : '');
+const CHAVE_ATUAL = PREFIXO + 'atual'; // o app tem um único grupo (e um único admin) por vez: aqui fica o id dele
+const chaveGrupo = (gid) => PREFIXO + 'g:' + gid;
+const chavePessoas = (gid) => PREFIXO + 'g:' + gid + ':p';
 const emObjeto = (lista) => {
   const o = {};
   for (let i = 0; i < (lista || []).length; i += 2) o[lista[i]] = lista[i + 1];
@@ -89,17 +92,30 @@ if redis.call('HLEN', KEYS[2]) >= tonumber(ARGV[3]) then return 'cheio' end
 redis.call('HSET', KEYS[2], ARGV[1], ARGV[2])
 return 'ok'`;
 
+/* Existe um grupo valendo? (o registro pode apontar para um grupo que já expirou) */
+async function grupoAtual() {
+  const gid = await cmd('GET', CHAVE_ATUAL);
+  if (!gid) return null;
+  return (await cmd('HEXISTS', chaveGrupo(gid), 'adm')) ? gid : null;
+}
+
 /* ---------- Ações ---------- */
 const acoes = {
+  /* Só diz se já existe grupo: quem não é admin não cria outro nem descobre o endereço do atual */
+  async situacao() {
+    return { existe: !!(await grupoAtual()) };
+  },
+
   async criar(b, req) {
+    if (await grupoAtual()) throw new Erro('ja-existe', 409);
     const ip = String(req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
-    const limite = 'rl:' + ip + ':' + new Date().toISOString().slice(0, 10);
+    const limite = PREFIXO + 'rl:' + ip + ':' + new Date().toISOString().slice(0, 10);
     const [usos] = await varios([['INCR', limite], ['EXPIRE', limite, 90000]]);
     if (usos > MAX_GRUPOS_DIA) throw new Erro('muitos', 429);
 
     const gid = novoId(10);
     const adm = novoId(24);
-    const cmds = [['HSET', chaveGrupo(gid), 'nome', texto(b.nome, 40) || 'Nossa família', 'data', texto(b.data, 10), 'adm', adm, 'estado', 'aberto', 'criado', Date.now()]];
+    const cmds = [['SET', CHAVE_ATUAL, gid], ['HSET', chaveGrupo(gid), 'nome', texto(b.nome, 40) || 'Nossa família', 'data', texto(b.data, 10), 'adm', adm, 'estado', 'aberto', 'criado', Date.now()]];
     const nomes = [];
     (Array.isArray(b.pessoas) ? b.pessoas : []).slice(0, MAX_PESSOAS).forEach((bruta, i) => {
       const p = limparPessoa(bruta);
@@ -236,7 +252,8 @@ const acoes = {
   async apagar(b) {
     const { grupo } = await carregar(b.gid);
     exigirAdmin(grupo, b.adm);
-    await cmd('DEL', chaveGrupo(b.gid), chavePessoas(b.gid));
+    const atual = await cmd('GET', CHAVE_ATUAL);
+    await cmd('DEL', chaveGrupo(b.gid), chavePessoas(b.gid), ...(atual === b.gid ? [CHAVE_ATUAL] : []));
     return { ok: true };
   },
 };
@@ -248,7 +265,7 @@ module.exports = async (req, res) => {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
   if (!b || typeof b !== 'object' || !Object.prototype.hasOwnProperty.call(acoes, b.acao)) return res.status(400).json({ erro: 'pedido' });
-  if (b.acao !== 'criar' && !/^[A-Za-z0-9]{6,16}$/.test(String(b.gid || ''))) return res.status(400).json({ erro: 'nao-existe' });
+  if (b.acao !== 'criar' && b.acao !== 'situacao' && !/^[A-Za-z0-9]{6,16}$/.test(String(b.gid || ''))) return res.status(400).json({ erro: 'nao-existe' });
   try {
     return res.status(200).json(await acoes[b.acao](b, req));
   } catch (e) {

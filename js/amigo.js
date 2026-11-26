@@ -16,6 +16,7 @@ const ERROS = {
   poucos: 'É preciso ter pelo menos 3 pessoas cadastradas.',
   'ja-sorteado': 'O sorteio já foi ligado. Reabra os cadastros para mudar a lista.',
   muitos: 'Muitos grupos criados hoje a partir desta rede. Tente amanhã.',
+  'ja-existe': 'O grupo da família já foi criado. Só o admin acessa o painel.',
   servidor: 'O servidor não respondeu direito. Tente de novo em instantes.',
 };
 const erroTxt = (e) => ERROS[e && e.codigo] || ERROS.servidor;
@@ -150,9 +151,74 @@ function formPessoa({ titulo, pessoa = {}, terceiro = false, restrito = false, r
   });
 }
 
-/* ================= Admin: criar o grupo ================= */
-function telaCriar() {
+/* ================= Admin: um só ================= */
+const BOTOES_TENTAR = '<button class="btn" onclick="location.reload()">Tentar de novo</button><a class="btn sec" href="#/">Ir para o início</a>';
+const linkDoAdmin = (adm) => baseDoApp() + '#/adm/' + adm.gid + '.' + adm.adm;
+
+/* O admin recupera o painel em outro aparelho com o link de acesso que só ele guarda */
+async function entrarComoAdmin(texto) {
+  const m = String(texto || '').trim().match(/([A-Za-z0-9]{6,16})\.([A-Za-z0-9]{20,40})$/);
+  if (!m) return false;
+  try {
+    const v = await Api.chamar('ver', { gid: m[1], adm: m[2] });
+    if (!v.admin) return false;
+  } catch (erro) { if (erro.codigo === 'rede') throw erro; return false; }
+  Store.set('admin', { gid: m[1], adm: m[2] });
+  return true;
+}
+async function telaAcessoAdmin(codigo) {
+  const viva = telaViva();
+  telaAguarde('Conferindo o acesso…');
+  let ok = false;
+  try { ok = await entrarComoAdmin(codigo); }
+  catch (erro) { if (viva()) telaAviso('Sem conexão', erroTxt(erro), BOTOES_TENTAR); return; }
+  if (!viva()) return;
+  history.replaceState(null, '', '#/criar');
+  if (ok) { avisar('Acesso de admin restaurado.'); return painelAdmin(); }
+  telaAviso('Link inválido', 'Este link de acesso de admin não vale mais.');
+}
+
+/* Quem não é o admin nunca chega ao painel nem cria outro grupo */
+function telaSoAdmin() {
+  const meu = Store.get('meugrupo', null);
+  raiz.innerHTML = `<section class="tela centro">
+    ${Arte.faixa}
+    <div class="espaco"></div>
+    ${Arte.logo(104)}
+    <p class="sub">${subAmigo()}</p>
+    <h1 class="grande">O grupo já foi criado</h1>
+    <p class="chamada">O amigo secreto da família tem <b>um só admin</b>, e o painel é só dele. Para participar, abra o <b>link de cadastro</b> que o admin enviou.</p>
+    <div class="espaco"></div>
+    <div class="acoes">
+      ${meu ? `<a class="btn" href="#/g/${esc(meu.gid)}">Abrir ${esc(meu.nome)}</a>` : ''}
+      <a class="btn sec" href="#/">Ver os outros jogos</a>
+    </div>
+    <button class="link-btn" id="sou-admin">Sou o admin e perdi o acesso</button>
+    ${creditos()}
+  </section>`;
+  $('#sou-admin').onclick = () => modal(`<h2>Acesso de admin</h2>
+    <p class="nota">Cole aqui o link de acesso de admin que você guardou.</p>
+    <input class="campo" id="cod-adm" aria-label="Link de acesso de admin" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco>
+    <div class="modal-acoes"><button class="btn" id="entrar-adm">Entrar</button><button class="btn sec" data-fechar>Cancelar</button></div>`, (f) => {
+    $('#entrar-adm', f).onclick = async () => {
+      try {
+        if (await entrarComoAdmin($('#cod-adm', f).value)) { fecharModal(); avisar('Acesso de admin restaurado.'); irPara(painelAdmin); }
+        else avisar('Este link não é o do admin.');
+      } catch (erro) { avisar(erroTxt(erro)); }
+    };
+  });
+}
+
+/* ================= Admin: criar o grupo (só enquanto não existe nenhum) ================= */
+async function telaCriar() {
   if (Store.get('admin', null)) return painelAdmin();
+  const viva = telaViva();
+  telaAguarde('Abrindo…');
+  let existe = false;
+  try { existe = (await Api.chamar('situacao')).existe; }
+  catch (erro) { if (viva()) telaAviso('Sem conexão', erroTxt(erro), BOTOES_TENTAR); return; }
+  if (!viva()) return;
+  if (existe) return telaSoAdmin();
   const antigo = Store.get('grupo', null);
   const herdar = antigo && Array.isArray(antigo.pessoas) && antigo.pessoas.length ? antigo.pessoas : null;
   const meu = Store.get('meugrupo', null);
@@ -160,7 +226,7 @@ function telaCriar() {
     <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${subAmigo()}</div><h1>Criar o grupo</h1></div></header>
     <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
       ${Arte.wichtel(64)}
-      <p class="nota">Você será o <b>admin</b>: cria o grupo, envia um link para a família se cadastrar, acompanha quem entrou e liga o sorteio.</p>
+      <p class="nota">Você será o <b>único admin</b>: cria o grupo, envia um link para a família se cadastrar, acompanha quem entrou e liga o sorteio. Ninguém mais consegue criar outro grupo.</p>
     </div>
     <form class="ficha" id="criar">
       <div class="cartao">
@@ -190,7 +256,10 @@ function telaCriar() {
       Store.del('grupo');
       Som.ok();
       irPara(painelAdmin);
-    } catch (erro) { avisar(erroTxt(erro)); botao.disabled = false; }
+    } catch (erro) {
+      if (erro.codigo === 'ja-existe') return irPara(telaSoAdmin);
+      avisar(erroTxt(erro)); botao.disabled = false;
+    }
   });
 }
 
@@ -289,6 +358,7 @@ async function painelAdmin() {
       <div class="rodape-acoes">
         ${sorteado && euEstou ? `<a class="link-btn" href="#/g/${esc(adm.gid)}">Minha área</a>` : ''}
         ${sorteado ? '<button class="link-btn" id="refazer">Refazer sorteio</button><button class="link-btn" id="reabrir">Reabrir cadastros</button>' : ''}
+        <button class="link-btn" id="acesso-adm">Guardar meu acesso de admin</button>
         <button class="link-btn" id="apagar">Apagar o grupo</button>
       </div>
       ${creditos()}
@@ -337,6 +407,11 @@ async function painelAdmin() {
       } catch (erro) { avisar(erroTxt(erro)); }
     });
     $('#enviar-grupo').onclick = avisarFamilia;
+    $('#acesso-adm').onclick = () => modal(`<h2>Acesso de admin</h2>
+      <p class="nota">O painel só abre neste aparelho. Este link devolve o painel se você trocar de celular ou se este perder os dados.</p>
+      <p class="alerta"><b>Guarde só para você.</b> Não envie para a família: quem abrir este link vira o admin. Para a família, use sempre o botão “Enviar link”.</p>
+      <div class="modal-acoes"><button class="btn" id="copiar-adm">Copiar meu link de admin</button><button class="btn sec" data-fechar data-foco>Fechar</button></div>`,
+    (f) => { $('#copiar-adm', f).onclick = () => copiar(linkDoAdmin(adm)); });
     $('#apagar').onclick = () => confirmar('Apagar o grupo?', 'O grupo, os cadastros e o sorteio serão apagados para todo mundo. Não dá para desfazer.', 'Apagar o grupo', async () => {
       try { await pedir('apagar'); } catch (erro) { if (erro.codigo !== 'nao-existe') return avisar(erroTxt(erro)); }
       Store.del('admin'); Store.del('eu.' + adm.gid);
@@ -434,7 +509,7 @@ async function telaGrupo(gid, acesso) {
     Object.keys(eu.ids).forEach((pid) => { if (!novo.meus.includes(pid)) delete eu.ids[pid]; });
     if (!eu.ids[eu.ativo]) eu.ativo = novo.meus.length === 1 ? novo.meus[0] : null;
     Eu.gravar(gid, eu);
-    if (novo.meus.length) Store.set('meugrupo', { gid, nome: novo.nome });
+    Store.set('meugrupo', { gid, nome: novo.nome }); // quem abriu o link volta para o grupo pela tela inicial
     return novo;
   };
   const eu = () => Eu.ler(gid);
@@ -645,7 +720,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         <div><h1 class="grande">Um Wichtel deixou um presente para você</h1><p class="sub">Wichtel é o duende de Natal, em alemão</p></div>
         <button class="presente-btn" id="presente" aria-label="Abrir o presente">${Arte.presente(210)}</button>
         <div class="toques" aria-hidden="true"><i></i><i></i><i></i></div>
-        <p class="chamada" id="falta" aria-live="polite">Toque 3 vezes para abrir</p>
+        <p class="chamada" id="falta" aria-live="polite">Toque 3 vezes no presente para abrir e ver quem você tirou</p>
         <div class="espaco"></div>
       </section>`;
       const botao = $('#presente');
@@ -711,11 +786,11 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         ${Arte.logo(128)}
         <div><h1 class="grande">Hallo, detetive ${esc(c.n)}!</h1><p class="sub">Hallo é “olá” em alemão</p></div>
         <p class="chamada">Um <b>Wichtel</b>, o duende ajudante do Natal, escondeu o nome do seu amigo secreto na Casa do Advento.</p>
-        <div class="cartao" style="text-align:left;width:100%">
-          <p><b class="destaque">5 janelinhas</b> para abrir</p>
-          <p><b class="destaque">5 pistas</b> para juntar</p>
-          <p><b class="destaque">1 palpite</b> para resolver o mistério</p>
-        </div>
+        <ol class="como-jogar">
+          <li>Toque na janelinha que está brilhando e jogue a missão dela.</li>
+          <li>Cada missão cumprida abre a próxima janelinha e dá <b>uma pista</b> sobre o seu amigo secreto.</li>
+          <li>Com as <b>5 pistas</b>, a porta abre: toque nela e adivinhe quem é!</li>
+        </ol>
         <div class="espaco"></div>
         <div class="acoes"><button class="btn" id="comecar">Começar a investigação</button></div>
       </section>`;
@@ -737,6 +812,9 @@ function jogarConvite(c, { chaveProg, links = [] }) {
       const porta = `<button class="janela porta ${estFinal}" data-m="fim" aria-label="Porta do palpite final${estFinal === 'travada' ? ': fechada' : ''}" ${estFinal === 'travada' ? 'aria-disabled="true"' : ''}>
         <span class="janela-nome">${estFinal === 'feita' ? 'Mistério resolvido!' : 'Palpite final'}</span>${Arte.porta(estFinal !== 'travada')}</button>`;
 
+      const oQueFazer = prog.palpite ? 'Mistério resolvido! Toque na porta para rever o seu amigo secreto.'
+        : atual === -1 ? 'Você juntou as 5 pistas! Toque na porta para dar o seu palpite.'
+        : `Toque na janelinha ${atual + 1} para jogar a missão “${MISSOES[atual].nome}” e ganhar uma pista.`;
       raiz.innerHTML = `<section class="tela">
         <header class="detetive">
           ${Arte.wichtel(54)}
@@ -747,6 +825,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
           <div class="progresso-linha"><span>Pistas encontradas</span><span class="destaque">${feitas} de 5</span></div>
           <div class="barra"><i style="width:${feitas * 20}%"></i></div>
         </div>
+        <p class="o-que-fazer">${esc(oQueFazer)}</p>
         <div class="casa" id="casa">
           ${Arte.telhado}
           <div class="casa-parede">${janelas}${porta}</div>
@@ -830,11 +909,15 @@ function jogarConvite(c, { chaveProg, links = [] }) {
           $('#sair', f).onclick = () => ir('casa');
         }, { fechavel: false });
       }
+      const nivel = c.lv === 'm' ? 'm' : 'f';
       area.innerHTML = `<div class="jogo-intro">
         <span class="simbolo" aria-hidden="true">${m.simbolo}</span>
-        <h2>${m.nome}</h2><p>${m.como}</p>
+        <h2>${m.nome}</h2>
+        <p class="objetivo"><b>O que fazer:</b> ${m.objetivo(nivel)}</p>
+        <ol class="como-jogar">${m.passos(nivel).map((p) => `<li>${p}</li>`).join('')}</ol>
+        <p class="nota">${Arte.coracao(16)} ${m.coracoes}</p>
         ${m.trad ? `<p class="sub">${m.trad}</p>` : ''}
-        <button class="btn" id="jogar">Jogar!</button>
+        <button class="btn" id="jogar">Entendi, jogar!</button>
       </div>`;
       $('#jogar').onclick = comecar;
       $('#voltar').onclick = () => ir('casa');
@@ -849,6 +932,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         </header>
         <div class="pistas-lista">${pistas.map((p, i) => `<div class="pista"><b>Pista ${i + 1}:</b> ${esc(p)}</div>`).join('')}</div>
         <h2 style="font-size:30px;text-align:center;margin-top:6px">Quem é o seu amigo secreto?</h2>
+        <p class="o-que-fazer">Leia as pistas com calma e toque no nome de quem você acha que é. Se errar, pode tentar de novo.</p>
         <p class="jogo-dica" id="palpite-msg" aria-live="polite"></p>
         <div class="opcoes">${c.o.map(([nome, av], i) => `<button class="opcao" data-i="${i}" ${prog.erros.includes(nome) ? 'disabled' : ''}><span class="emoji" aria-hidden="true">${esc(av)}</span>${esc(nome)}</button>`).join('')}</div>
       </section>`;

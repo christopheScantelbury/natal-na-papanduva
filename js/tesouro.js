@@ -91,8 +91,14 @@ function telaTesouro() {
     <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${de('Schatzsuche')}</div><h1>Caça ao Tesouro</h1></div></header>
     <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
       ${Arte.bau(70)}
-      <p class="nota">Em cada esconderijo vai um bilhete com uma <b>palavra secreta em alemão</b>. A tela mostra a pista (charada, <b>foto</b> ou os dois) e as crianças digitam a palavra para seguir. No último esconderijo fica o tesouro!</p>
+      <p class="nota"><b>Quem prepara é um adulto.</b> As crianças seguem as pistas pela casa, de bilhete em bilhete, até achar o tesouro.</p>
     </div>
+    <ol class="como-jogar">
+      <li>Para cada esconderijo, escreva uma <b>charada</b> ou tire uma <b>foto-pista</b> do lugar.</li>
+      <li>Toque em <b>Imprimir bilhetes</b>. Cada bilhete tem uma palavra secreta em alemão, com a tradução.</li>
+      <li>Esconda o bilhete 1 no lugar da pista 1, o bilhete 2 no lugar da pista 2, e assim por diante. O último fica junto com o tesouro.</li>
+      <li>Toque em <b>Começar a caça</b> e entregue o celular para as crianças.</li>
+    </ol>
     <ol class="etapas-lista" id="etapas"></ol>
     <div class="rodape-acoes">
       <button class="btn sec peq" id="add">+ Esconderijo</button>
@@ -263,13 +269,13 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
         <div class="espaco"></div>
         ${Arte.bau(150)}
         <div><p class="frohe">Schatzsuche!</p><p class="sub">é “caça ao tesouro” em alemão</p></div>
-        <p class="chamada">Um <b>Wichtel</b> <span class="trad">(duende de Natal)</span> escondeu um tesouro pela casa! Decifrem a pista, encontrem o bilhete escondido e digitem a palavra secreta.</p>
-        <div class="cartao" style="text-align:left;width:100%">
-          <p><b class="destaque">${n} pistas</b> para decifrar</p>
-          <p><b class="destaque">${n} palavras</b> em alemão para descobrir</p>
-          ${desafios ? `<p><b class="destaque">${n - 1} ${n - 1 === 1 ? 'desafio relâmpago' : 'desafios relâmpago'}</b> pelo caminho</p>` : ''}
-          <p><b class="destaque">1 tesouro</b> esperando no final</p>
-        </div>
+        <p class="chamada">Um <b>Wichtel</b> <span class="trad">(duende de Natal)</span> escondeu um tesouro pela casa! São <b>${n} pistas</b> até o tesouro.</p>
+        <ol class="como-jogar">
+          <li>Leiam a pista na tela: é uma charada ou a foto de um lugar da casa.</li>
+          <li>Corram até esse lugar e procurem o <b>bilhete escondido</b>.</li>
+          <li>Digitem aqui a <b>palavra secreta</b> que está no bilhete e toquem em Conferir.</li>
+          <li>Acertaram? Aparece a próxima pista${desafios ? ', depois de um desafio relâmpago para o time' : ''}. A última leva ao tesouro!</li>
+        </ol>
         <div class="espaco"></div>
         <div class="acoes"><button class="btn" id="comecar">Começar a caça</button></div>
       </section>`;
@@ -298,6 +304,7 @@ function jogarCaca({ etapas, desafios, chave, sair }) {
         </div>
         <form class="cartao" id="form-palavra">
           <label class="rotulo" for="palavra">Palavra secreta do bilhete</label>
+          <p class="nota">Achem o bilhete escondido no lugar da pista e digitem a palavra que está escrita nele.</p>
           <input class="campo palavra" id="palavra" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" placeholder="${'_ '.repeat(e.palavra.length).trim()}">
           <p class="jogo-dica" id="msg" aria-live="polite"></p>
           <button class="btn" type="submit">Conferir</button>

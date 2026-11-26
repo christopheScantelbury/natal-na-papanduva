@@ -78,11 +78,11 @@ function telaInicio() {
   const meu = Store.get('meugrupo', null);
   const amigo = Store.get('admin', null) ? ['#/criar', 'Você é o admin: abrir o painel do grupo']
     : meu ? ['#/g/' + meu.gid, `${meu.nome}: abrir a minha área`]
-    : ['#/criar', 'Cada um se cadastra pelo link, com sugestões de presente'];
+    : ['#/criar', 'Abra o link de cadastro que o admin enviou e diga o que quer ganhar'];
   const t = Store.get('tesouro', null);
-  const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Charadas, fotos-pista e palavras secretas pela casa';
+  const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Um adulto esconde bilhetes pela casa e as crianças seguem as pistas até o tesouro';
   const lab = Store.get('lab', null);
-  const labirinto = lab && lab.jogadores && lab.jogadores.length ? `${lab.jogadores.length} ${lab.jogadores.length === 1 ? 'jogador' : 'jogadores'} na disputa: continuar` : 'Para jogar sozinho: 20 fases, do fácil ao desafiador';
+  const labirinto = lab && lab.jogadores && lab.jogadores.length ? `${lab.jogadores.length} ${lab.jogadores.length === 1 ? 'jogador' : 'jogadores'} na disputa: continuar` : 'Para jogar sozinho: leve o duende pelos labirintos até a casa, em 20 fases';
   raiz.innerHTML = `<section class="tela centro">
     ${Arte.faixa}
     <div class="marca">${Arte.logo(84)}<div><h1>Natal</h1><div class="da">na Papanduva</div></div></div>
@@ -127,7 +127,7 @@ function telaComo() {
     </div>
     <h2 class="secao">Amigo Secreto <span class="sub">${de('Wichteln')}</span></h2>
     <ol class="passos">
-      <li><h2>O admin cria o grupo</h2><p>Quem organiza cria o grupo e envia um único link de cadastro para a família.</p></li>
+      <li><h2>O admin cria o grupo</h2><p>Quem organiza cria o grupo e envia um único link de cadastro para a família. Só existe um admin: quem recebe o link se cadastra, mas não entra no painel.</p></li>
       <li><h2>Cada um se cadastra</h2><p>Pelo link, cada pessoa escolhe o bichinho e escreve as sugestões de presente que gostaria de ganhar. O admin também pode cadastrar quem não tem celular.</p></li>
       <li><h2>O admin liga o sorteio</h2><p>Todos acompanham quem já entrou. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto, com as sugestões dele. Nem o admin vê o resultado.</p></li>
       <li><h2>Crianças viram detetives</h2><p>Na Casa do Advento elas abrem 5 janelinhas, cumprem 5 missões, ganham 5 pistas e dão o palpite.</p></li>
@@ -162,6 +162,7 @@ function rota(direto) {
     const [nome, ...resto] = caminho.split('/');
     if (nome === 'g' && resto[0]) telaGrupo(resto[0], resto[1]);
     else if (nome === 'p') telaConviteAntigo(resto.join('/'));
+    else if (nome === 'adm' && resto[0]) telaAcessoAdmin(resto[0]);
     else if (nome === 'criar' || nome === 'sorteio') telaCriar();
     else if (nome === 'como') telaComo();
     else if (nome === 'tesouro') telaTesouro();
