@@ -9,6 +9,7 @@ Os jogos de Natal da família, em um aplicativo web (PWA) que roda em qualquer c
 - **Amigo Secreto** (*Wichteln*): o admin cria o grupo e envia um único link. Cada pessoa se cadastra no próprio celular e escreve as sugestões de presente que gostaria de ganhar. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto. As crianças viram detetives: cumprem 5 missões na Casa do Advento para juntar pistas e dar o palpite.
 - **Caça ao Tesouro** (*Schatzsuche*): charadas, fotos-pista e bilhetes com palavras secretas em alemão escondidos pela casa.
 - **Labirinto do Wichtel** (*Wichtel-Labyrinth*): jogo solo com 20 fases e um perfil para cada jogador.
+- **Jogo dos Erros** (*Fehlersuche*): dois desenhos quase iguais em 6 quadros; os erros são sorteados a cada partida.
 
 ## Como é feito
 
@@ -25,6 +26,7 @@ js/games.js           as 5 missões da Casa do Advento
 js/amigo.js           amigo secreto: admin, cadastro por link, revelação
 js/tesouro.js         caça ao tesouro
 js/labirinto.js       labirinto do Wichtel
+js/erros.js           jogo dos erros
 js/app.js             central de jogos e navegação
 api/grupo.js          servidor do amigo secreto
 sw.js                 funcionamento offline

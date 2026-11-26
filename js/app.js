@@ -83,6 +83,9 @@ function telaInicio() {
   const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Um adulto esconde bilhetes pela casa e as crianças seguem as pistas até o tesouro';
   const lab = Store.get('lab', null);
   const labirinto = lab && lab.jogadores && lab.jogadores.length ? `${lab.jogadores.length} ${lab.jogadores.length === 1 ? 'jogador' : 'jogadores'} na disputa: continuar` : 'Para jogar sozinho: leve o duende pelos labirintos até a casa, em 20 fases';
+  const quadrosFeitos = Object.keys((Store.get('erros', null) || {}).feitas || {}).length;
+  const erros = quadrosFeitos >= CENAS_ERROS.length ? 'Todos os quadros feitos: jogar de novo com outros erros'
+    : quadrosFeitos ? `${quadrosFeitos} de ${CENAS_ERROS.length} quadros feitos: continuar` : 'Compare dois desenhos e toque onde eles estão diferentes, em 6 quadros';
   raiz.innerHTML = `<section class="tela centro">
     ${Arte.faixa}
     <div class="marca">${Arte.logo(84)}<div><h1>Natal</h1><div class="da">na Papanduva</div></div></div>
@@ -99,6 +102,10 @@ function telaInicio() {
       <a class="jogo-cartao dourado" href="#/labirinto">
         <span class="jogo-icone"><svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg></span>
         <span class="jogo-texto"><span class="sub">${de('Wichtel-Labyrinth')}</span><strong>Labirinto do Wichtel</strong><span class="nota">${labirinto}</span></span>
+      </a>
+      <a class="jogo-cartao azul" href="#/erros">
+        <span class="jogo-icone">${Arte.lupa(54)}</span>
+        <span class="jogo-texto"><span class="sub">${de('Fehlersuche')}</span><strong>Jogo dos Erros</strong><span class="nota">${erros}</span></span>
       </a>
     </nav>
     <div class="rodape-acoes">
@@ -143,6 +150,11 @@ function telaComo() {
       <li><h2>Cada um com o seu perfil</h2><p>Para jogar sozinho, a qualquer hora. O app guarda as fases e os corações de cada jogador.</p></li>
       <li><h2>20 fases</h2><p>Leve os corações de ${de('Lebkuchen')} até a casa. Os labirintos crescem, o ${de('Pelznickel')} aparece na fase 4 e as fases de noite começam na 7.</p></li>
     </ol>
+    <h2 class="secao">Jogo dos Erros <span class="sub">${de('Fehlersuche')}</span></h2>
+    <ol class="passos">
+      <li><h2>Dois desenhos quase iguais</h2><p>O de cima está certo. O de baixo tem de 4 a 7 erros escondidos. Toque em cima de cada diferença que encontrar.</p></li>
+      <li><h2>6 quadros</h2><p>Da casa enxaimel à noite de Natal. Os erros mudam a cada partida, então dá para jogar de novo. Quanto menos toques errados e dicas, mais corações.</p></li>
+    </ol>
     <div class="cartao">
       <h2>Instale como aplicativo</h2>
       <p class="nota"><b>Android:</b> menu do navegador › Instalar aplicativo.<br><b>iPhone:</b> botão Compartilhar › Adicionar à Tela de Início.<br>Depois de aberto uma vez, os jogos funcionam até sem internet. Só o cadastro e o sorteio do amigo secreto precisam de conexão.</p>
@@ -169,6 +181,7 @@ function rota(direto) {
     else if (nome === 't') telaCaca(resto.join('/'));
     else if (nome === 'caca') telaCacaLocal();
     else if (nome === 'labirinto') telaLabirinto();
+    else if (nome === 'erros') telaErros();
     else telaInicio();
   };
   if (direto === true) mostrar(); else transicao(mostrar);

@@ -25,6 +25,11 @@ const Arte = {
     <rect x="59" y="48" width="22" height="26" rx="4" fill="#E9A52B" stroke="#3E2416" stroke-width="3"/>
     <circle cx="70" cy="58" r="3.4" fill="#3E2416"/><path d="M70 58 V67" stroke="#3E2416" stroke-width="3" stroke-linecap="round"/>
     <path d="M12 26 L14 20 L16 26 L22 28 L16 30 L14 36 L12 30 L6 28 Z M124 12 L126 7 L128 12 L133 14 L128 16 L126 21 L124 16 L119 14 Z" fill="#E9A52B"/></svg>`,
+  /* Lupa do Jogo dos Erros */
+  lupa: (t = 58) => `<svg width="${t}" height="${t}" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <path d="M41 41L56 56" stroke="#3E2416" stroke-width="12" stroke-linecap="round"/><path d="M42 42L56 56" stroke="#E9A52B" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="27" cy="27" r="19" fill="#FFFAEF" stroke="#3E2416" stroke-width="4.5"/>
+    <path d="${CORACAO}" transform="translate(13.8 13) scale(1.1)" fill="#B8281F"/></svg>`,
   logo: (t = 120) => `<svg class="logo" width="${t}" height="${t}" viewBox="0 0 120 120" role="img" aria-label="Natal na Papanduva">
     <rect width="120" height="120" rx="26" fill="#1E5B43"/>
     <circle cx="20" cy="24" r="2.5" fill="#E9A52B"/><circle cx="100" cy="32" r="2.5" fill="#E9A52B"/>

@@ -44,6 +44,13 @@ const ALEMAO = {
   'Richtig!': 'Certo!',
   'Geschafft!': 'Conseguiu!',
   'Schatz gefunden!': 'Tesouro encontrado!',
+  'Fehlersuche': 'caça aos erros',
+  'Fachwerkhaus': 'casa enxaimel',
+  'Tannenbaum': 'pinheiro de Natal',
+  'Festtafel': 'mesa de festa',
+  'Werkstatt': 'oficina',
+  'Weihnachtsmarkt': 'feira de Natal',
+  'Heilige Nacht': 'noite santa',
 };
 /* Escreve a palavra em alemão seguida da tradução entre parênteses */
 const de = (palavra) => `<span lang="de">${palavra}</span> <span class="trad">(${ALEMAO[palavra]})</span>`;
