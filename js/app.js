@@ -94,6 +94,8 @@ function telaInicio() {
       : quadrosFeitos ? `${quadrosFeitos} de ${CENAS_ERROS.length} quadros feitos: continuar` : 'Compare dois desenhos e toque onde eles estão diferentes, em 6 quadros';
     const vitorias = ((Store.get('velha', null) || {}).duende || {}).c || 0;
     const velha = vitorias ? `${vitorias} ${vitorias === 1 ? 'vitória' : 'vitórias'} contra o duende: jogar mais` : 'Faça uma fila de 3 antes do duende, ou jogue em dupla no mesmo celular';
+    const descobertas = (Store.get('forca', null) || {}).acertos || 0;
+    const forca = descobertas ? `${descobertas} ${descobertas === 1 ? 'palavra descoberta' : 'palavras descobertas'}: jogar mais` : 'Descubra a palavra secreta, letra por letra, antes de o duende comer o biscoito';
     const fechado = !sabe ? (semRede ? 'Sem conexão para conferir se o admin já liberou' : 'Conferindo se o admin já liberou…')
       : 'Fechado: abre quando o admin liberar';
     const cartao = (id, cor, icone, nome, nota) => {
@@ -123,6 +125,7 @@ function telaInicio() {
         ${cartao('labirinto', 'dourado', `<svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg>`, 'Labirinto do Duende', labirinto)}
         ${cartao('erros', 'azul', Arte.lupa(54), 'Jogo dos Erros', erros)}
         ${cartao('velha', 'creme', Arte.velha(56), 'Jogo da Velha', velha)}
+        ${cartao('forca', 'papel', Arte.forca(60), 'Jogo da Forca', forca)}
       </nav>
       <div class="rodape-acoes">
         <a class="link-btn" href="#/como">Como funciona</a>
@@ -221,6 +224,11 @@ function telaComo() {
       <li><h2>Coração contra estrela</h2><p>Cada um coloca a sua figura em uma casa vazia, uma vez de cada. Ganha quem fizer primeiro uma fila de 3: deitada, em pé ou na diagonal.</p></li>
       <li><h2>Contra o duende ou em dupla</h2><p>Sozinho, o duende joga pelo celular, em três dificuldades. Em dupla, duas pessoas jogam no mesmo celular. Se ninguém fizer a fila, deu velha.</p></li>
     </ol>
+    <h2 class="secao">Jogo da Forca</h2>
+    <ol class="passos">
+      <li><h2>Descubra a palavra</h2><p>Toque nas letras para descobrir a palavra secreta. A cada letra errada, o duende come um pedaço do biscoito: são 6 pedaços.</p></li>
+      <li><h2>Palavras para 6 a 13 anos</h2><p>Três dificuldades, com palavras de bichos, comidas, Natal, escola e mais. Ou alguém da família escreve a palavra e passa o celular para outra pessoa adivinhar.</p></li>
+    </ol>
     <div class="cartao">
       <h2>Instale como aplicativo</h2>
       <p class="nota"><b>Android:</b> menu do navegador › Instalar aplicativo.<br><b>iPhone:</b> botão Compartilhar › Adicionar à Tela de Início.<br>Depois de aberto uma vez, os jogos funcionam até sem internet. Só o cadastro e o sorteio do amigo secreto precisam de conexão.</p>
@@ -239,7 +247,7 @@ function rota(direto) {
     const caminho = location.hash.replace(/^#\/?/, '');
     const [nome, ...resto] = caminho.split('/');
     // Jogos que o admin ainda não liberou não abrem (o link de uma caça já preparada, #/t/, abre sempre)
-    const jogo = { tesouro: 'tesouro', caca: 'tesouro', labirinto: 'labirinto', erros: 'erros', velha: 'velha' }[nome];
+    const jogo = { tesouro: 'tesouro', caca: 'tesouro', labirinto: 'labirinto', erros: 'erros', velha: 'velha', forca: 'forca' }[nome];
     if (jogo && !Liberados.tem(jogo)) return telaJogoFechado(jogo);
     if (nome === 'g' && resto[0]) telaGrupo(resto[0], resto[1]);
     else if (nome === 'p') telaConviteAntigo(resto.join('/'));
@@ -252,6 +260,7 @@ function rota(direto) {
     else if (nome === 'labirinto') telaLabirinto();
     else if (nome === 'erros') telaErros();
     else if (nome === 'velha') telaVelha();
+    else if (nome === 'forca') telaForca();
     else telaInicio();
   };
   if (direto === true) mostrar(); else transicao(mostrar);

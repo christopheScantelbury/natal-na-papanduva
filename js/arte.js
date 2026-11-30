@@ -5,6 +5,14 @@ const CORACAO = 'M12 21 C5 15 2 11.5 2 8 A5.1 5.1 0 0 1 12 6.5 A5.1 5.1 0 0 1 22
 const ESTRELA = 'M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z';
 
 const Arte = {
+  /* Jogo da Forca: o biscoito de pão de mel pendurado na viga */
+  forca: (t = 58) => `<svg width="${t}" height="${t}" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <path d="M6 60H58" stroke="#3E2416" stroke-width="4" stroke-linecap="round"/>
+    <path d="M13 60V8H45M13 23L27 8" fill="none" stroke="#3E2416" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M41 10V20" stroke="#C8372D" stroke-width="3"/>
+    <path d="M41 35V43M32 37H50M37.500 46L35.500 54M44.500 46L46.500 54" fill="none" stroke="#3E2416" stroke-width="11" stroke-linecap="round"/><circle cx="41" cy="27" r="9" fill="#3E2416"/>
+    <path d="M41 35V43M32 37H50M37.500 46L35.500 54M44.500 46L46.500 54" fill="none" stroke="#96572A" stroke-width="7" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#96572A"/>
+    <circle cx="38.500" cy="26" r="1.4" fill="#FFFAEF"/><circle cx="43.500" cy="26" r="1.4" fill="#FFFAEF"/><path d="M38.200 29.500Q41 32 43.800 29.500" fill="none" stroke="#FFFAEF" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   /* Jogo da Velha: a estrela (adversária do coração) e o tabuleiro em forma de janela */
   estrela: (t = 24) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ESTRELA}" fill="#E9A52B" stroke="#3E2416" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
   velha: (t = 58) => `<svg width="${t}" height="${t}" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">

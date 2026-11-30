@@ -69,7 +69,7 @@ function telaVelha() {
           ${Arte.velha(60)}
           <p class="nota"><b>O que fazer:</b> colocar <b>3 figuras iguais em fila</b> antes do adversário. A fila vale deitada, em pé ou na diagonal.</p>
         </div>
-        <div class="cartao velha-escolha">
+        <div class="cartao escolha">
           <p class="nota" id="r-nivel"><b>Contra o duende</b> (o celular joga). Escolha a dificuldade:</p>
           <div class="niveis" role="radiogroup" aria-labelledby="r-nivel">
             ${VELHA_NIVEIS.map((n) => `<button type="button" class="nivel-op" role="radio" aria-checked="${n.id === dados.nivel}" data-nivel="${n.id}"><b>${n.nome}</b><span class="nota">${n.nota}</span></button>`).join('')}
@@ -77,7 +77,7 @@ function telaVelha() {
           <button class="btn" id="contra-duende">Jogar contra o duende</button>
           ${d.c + d.e + d.v ? `<p class="nota" style="text-align:center">Placar: você ${d.c} · duende ${d.e} · velha ${d.v}</p>` : ''}
         </div>
-        <div class="cartao velha-escolha">
+        <div class="cartao escolha">
           <p class="nota"><b>Em dupla</b>, no mesmo celular: uma pessoa é o coração, a outra é a estrela.</p>
           <button class="btn pinho" id="em-dupla">Jogar em dupla</button>
           ${p.c + p.e + p.v ? `<p class="nota" style="text-align:center">Placar: coração ${p.c} · estrela ${p.e} · velha ${p.v}</p>` : ''}

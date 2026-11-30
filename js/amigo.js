@@ -40,6 +40,7 @@ const JOGOS_EXTRAS = [
   { id: 'labirinto', nome: 'Labirinto do Duende' },
   { id: 'erros', nome: 'Jogo dos Erros' },
   { id: 'velha', nome: 'Jogo da Velha' },
+  { id: 'forca', nome: 'Jogo da Forca' },
 ];
 const Liberados = {
   // null: este aparelho ainda não conseguiu perguntar ao servidor
