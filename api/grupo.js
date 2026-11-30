@@ -10,7 +10,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const VALIDADE = 60 * 60 * 24 * 120; // os dados somem sozinhos depois de 120 dias sem uso
 const MAX_PESSOAS = 40;
 const MAX_GRUPOS_DIA = 8; // por endereço de rede
-const JOGOS = ['tesouro', 'labirinto', 'erros']; // jogos da tela principal: ficam fechados para a família até o admin liberar
+const JOGOS = ['tesouro', 'labirinto', 'erros', 'velha']; // jogos da tela principal: ficam fechados para a família até o admin liberar
 
 class Erro extends Error {
   constructor(codigo, status = 400) { super(codigo); this.codigo = codigo; this.status = status; }

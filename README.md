@@ -10,8 +10,9 @@ Os jogos de Natal da família, em um aplicativo web (PWA) que roda em qualquer c
 - **Caça ao Tesouro**: charadas, fotos-pista e bilhetes com palavras secretas escondidos pela casa.
 - **Labirinto do Duende**: jogo solo com 20 fases e um perfil para cada jogador.
 - **Jogo dos Erros**: dois desenhos quase iguais em 6 quadros; os erros são sorteados a cada partida.
+- **Jogo da Velha**: coração contra estrela, contra o duende (três dificuldades) ou em dupla no mesmo celular.
 
-Caça ao Tesouro, Labirinto e Jogo dos Erros começam fechados na tela principal da família. O admin libera cada um no painel do Amigo Secreto, na hora que quiser.
+Caça ao Tesouro, Labirinto, Jogo dos Erros e Jogo da Velha começam fechados na tela principal da família. O admin libera cada um no painel do Amigo Secreto, na hora que quiser.
 
 ## Como é feito
 
@@ -29,6 +30,7 @@ js/amigo.js           amigo secreto: admin, cadastro por link, revelação
 js/tesouro.js         caça ao tesouro
 js/labirinto.js       labirinto do duende
 js/erros.js           jogo dos erros
+js/velha.js           jogo da velha
 js/app.js             central de jogos e navegação
 api/grupo.js          servidor do amigo secreto
 sw.js                 funcionamento offline

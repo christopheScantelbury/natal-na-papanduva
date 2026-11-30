@@ -2,8 +2,16 @@
 /* Desenhos (SVG) da identidade: Wichtel, casa enxaimel, coração de Lebkuchen e ícones */
 
 const CORACAO = 'M12 21 C5 15 2 11.5 2 8 A5.1 5.1 0 0 1 12 6.5 A5.1 5.1 0 0 1 22 8 C22 11.5 19 15 12 21 Z';
+const ESTRELA = 'M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z';
 
 const Arte = {
+  /* Jogo da Velha: a estrela (adversária do coração) e o tabuleiro em forma de janela */
+  estrela: (t = 24) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ESTRELA}" fill="#E9A52B" stroke="#3E2416" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  velha: (t = 58) => `<svg width="${t}" height="${t}" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <rect x="3" y="3" width="58" height="58" rx="7" fill="#FFFAEF" stroke="#3E2416" stroke-width="4"/>
+    <path d="M22.5 5V59M41.5 5V59M5 22.5H59M5 41.5H59" stroke="#3E2416" stroke-width="3.5"/>
+    <path d="${CORACAO}" transform="translate(6.3 6.1) scale(.6)" fill="#96572A"/><path d="${CORACAO}" transform="translate(24.8 24.6) scale(.6)" fill="#96572A"/><path d="${CORACAO}" transform="translate(43.3 43.1) scale(.6)" fill="#96572A"/>
+    <path d="${ESTRELA}" transform="translate(43.3 6.3) scale(.6)" fill="#E9A52B" stroke="#3E2416" stroke-width="1.6" stroke-linejoin="round"/><path d="${ESTRELA}" transform="translate(6.3 43.3) scale(.6)" fill="#E9A52B" stroke="#3E2416" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   /* Papai Noel / Wichtel: gorro caído com pompom, bigode e uma piscadinha (segredo é segredo) */
   _wichtel: `<circle cx="60" cy="66" r="23" fill="#F2B98F"/>
     <path d="M35 64 C28 90 44 114 60 114 C76 114 92 90 85 64 C80 76 70 81 60 81 C50 81 40 76 35 64 Z" fill="#FFFAEF"/>

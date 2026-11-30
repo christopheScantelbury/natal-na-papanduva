@@ -92,6 +92,8 @@ function telaInicio() {
     const quadrosFeitos = Object.keys((Store.get('erros', null) || {}).feitas || {}).length;
     const erros = quadrosFeitos >= CENAS_ERROS.length ? 'Todos os quadros feitos: jogar de novo com outros erros'
       : quadrosFeitos ? `${quadrosFeitos} de ${CENAS_ERROS.length} quadros feitos: continuar` : 'Compare dois desenhos e toque onde eles estão diferentes, em 6 quadros';
+    const vitorias = ((Store.get('velha', null) || {}).duende || {}).c || 0;
+    const velha = vitorias ? `${vitorias} ${vitorias === 1 ? 'vitória' : 'vitórias'} contra o duende: jogar mais` : 'Faça uma fila de 3 antes do duende, ou jogue em dupla no mesmo celular';
     const fechado = !sabe ? (semRede ? 'Sem conexão para conferir se o admin já liberou' : 'Conferindo se o admin já liberou…')
       : 'Fechado: abre quando o admin liberar';
     const cartao = (id, cor, icone, nome, nota) => {
@@ -120,6 +122,7 @@ function telaInicio() {
         ${cartao('tesouro', 'verde', Arte.bau(58), 'Caça ao Tesouro', caca)}
         ${cartao('labirinto', 'dourado', `<svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg>`, 'Labirinto do Duende', labirinto)}
         ${cartao('erros', 'azul', Arte.lupa(54), 'Jogo dos Erros', erros)}
+        ${cartao('velha', 'creme', Arte.velha(56), 'Jogo da Velha', velha)}
       </nav>
       <div class="rodape-acoes">
         <a class="link-btn" href="#/como">Como funciona</a>
@@ -213,6 +216,11 @@ function telaComo() {
       <li><h2>Dois desenhos quase iguais</h2><p>O de cima está certo. O de baixo tem de 4 a 7 erros escondidos. Toque em cima de cada diferença que encontrar.</p></li>
       <li><h2>6 quadros</h2><p>Da casa enxaimel à noite de Natal. Os erros mudam a cada partida, então dá para jogar de novo. Quanto menos toques errados e dicas, mais corações.</p></li>
     </ol>
+    <h2 class="secao">Jogo da Velha</h2>
+    <ol class="passos">
+      <li><h2>Coração contra estrela</h2><p>Cada um coloca a sua figura em uma casa vazia, uma vez de cada. Ganha quem fizer primeiro uma fila de 3: deitada, em pé ou na diagonal.</p></li>
+      <li><h2>Contra o duende ou em dupla</h2><p>Sozinho, o duende joga pelo celular, em três dificuldades. Em dupla, duas pessoas jogam no mesmo celular. Se ninguém fizer a fila, deu velha.</p></li>
+    </ol>
     <div class="cartao">
       <h2>Instale como aplicativo</h2>
       <p class="nota"><b>Android:</b> menu do navegador › Instalar aplicativo.<br><b>iPhone:</b> botão Compartilhar › Adicionar à Tela de Início.<br>Depois de aberto uma vez, os jogos funcionam até sem internet. Só o cadastro e o sorteio do amigo secreto precisam de conexão.</p>
@@ -231,7 +239,7 @@ function rota(direto) {
     const caminho = location.hash.replace(/^#\/?/, '');
     const [nome, ...resto] = caminho.split('/');
     // Jogos que o admin ainda não liberou não abrem (o link de uma caça já preparada, #/t/, abre sempre)
-    const jogo = { tesouro: 'tesouro', caca: 'tesouro', labirinto: 'labirinto', erros: 'erros' }[nome];
+    const jogo = { tesouro: 'tesouro', caca: 'tesouro', labirinto: 'labirinto', erros: 'erros', velha: 'velha' }[nome];
     if (jogo && !Liberados.tem(jogo)) return telaJogoFechado(jogo);
     if (nome === 'g' && resto[0]) telaGrupo(resto[0], resto[1]);
     else if (nome === 'p') telaConviteAntigo(resto.join('/'));
@@ -243,6 +251,7 @@ function rota(direto) {
     else if (nome === 'caca') telaCacaLocal();
     else if (nome === 'labirinto') telaLabirinto();
     else if (nome === 'erros') telaErros();
+    else if (nome === 'velha') telaVelha();
     else telaInicio();
   };
   if (direto === true) mostrar(); else transicao(mostrar);
