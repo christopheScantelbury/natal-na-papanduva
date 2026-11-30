@@ -33,6 +33,34 @@ const Api = {
   },
 };
 
+/* Jogos da tela principal: ficam fechados para a família até o admin liberar no painel.
+   O admin enxerga todos sempre, para poder preparar (ex.: os esconderijos da Caça ao Tesouro). */
+const JOGOS_EXTRAS = [
+  { id: 'tesouro', nome: 'Caça ao Tesouro' },
+  { id: 'labirinto', nome: 'Labirinto do Duende' },
+  { id: 'erros', nome: 'Jogo dos Erros' },
+];
+const Liberados = {
+  // null: este aparelho ainda não conseguiu perguntar ao servidor
+  lista() { const l = Store.get('liberados', null); return Array.isArray(l) ? l : null; },
+  guardar(l) { if (Array.isArray(l)) Store.set('liberados', JOGOS_EXTRAS.map((j) => j.id).filter((id) => l.includes(id))); },
+  souAdmin() { return !!Store.get('admin', null); },
+  paraFamilia(id) { return (this.lista() || []).includes(id); },
+  tem(id) { return this.souAdmin() || this.paraFamilia(id); },
+  async buscar() { this.guardar((await Api.chamar('situacao')).jogos); return this.lista(); },
+};
+const LINK_JOGOS = { rotulo: 'Jogos da festa', acao: () => { location.hash = '#/'; } };
+/* Cartão da área do participante: os jogos que o admin já liberou */
+const cartaoJogos = () => {
+  const abertos = JOGOS_EXTRAS.filter((j) => Liberados.tem(j.id));
+  return `<div class="cartao" id="jogos-festa" data-abertos="${abertos.map((j) => j.id).join(',')}" style="width:100%;text-align:left">
+    <h2>Jogos da festa</h2>
+    ${abertos.length
+      ? `<p class="nota">O admin já liberou. Toque para brincar:</p><div class="jogos-lista">${abertos.map((j) => `<a class="btn peq pinho" href="#/${j.id}">${esc(j.nome)}</a>`).join('')}</div>`
+      : `<p class="nota">${Arte.i('cadeado', 15)} Os outros jogos ainda estão fechados. Eles aparecem aqui quando o admin liberar.</p>`}
+  </div>`;
+};
+
 /* Quem este aparelho "é" em cada grupo: pode guardar mais de uma pessoa (ex.: mãe e filho no mesmo celular) */
 const Eu = {
   ler(gid) { return Object.assign({ ids: {}, ativo: null }, Store.get('eu.' + gid, {})); },
@@ -276,6 +304,7 @@ async function painelAdmin() {
     const novo = await pedir('ver', { eu: Eu.lista(adm.gid) });
     if (!viva()) return;
     if (!novo.admin) throw Object.assign(new Error('adm'), { codigo: 'sem-permissao' });
+    Liberados.guardar(novo.jogos);
     const texto = JSON.stringify(novo);
     const digitando = ['INPUT', 'SELECT', 'TEXTAREA'].includes((document.activeElement || {}).tagName);
     if (texto === ultimo || (v && digitando)) return;
@@ -316,6 +345,7 @@ async function painelAdmin() {
     const sorteado = v.estado === 'sorteado';
     const euEstou = v.meus.length > 0;
     const abriram = v.pessoas.filter((p) => p.abriu).length;
+    const jogos = v.jogos || [];
     raiz.innerHTML = `<section class="tela">
       <header class="topo"><a class="icone-btn" href="#/" aria-label="Início">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">Amigo Secreto · você é o admin</div><h1>Painel do admin</h1></div></header>
       ${sorteado ? `<div class="cartao claro">
@@ -341,6 +371,17 @@ async function painelAdmin() {
             <button class="btn peq sec" id="copiar-grupo">Copiar link</button>
           </div>
         </div>`}
+      <div class="cartao">
+        <h2>Jogos da tela principal</h2>
+        <p class="nota">A família só encontra aberto o que você liberar aqui. O Amigo Secreto fica sempre aberto. Você, como admin, enxerga todos os jogos para poder preparar antes.</p>
+        <div class="chaves" id="chaves">${JOGOS_EXTRAS.map((j) => {
+          const on = jogos.includes(j.id);
+          return `<button class="chave ${on ? 'on' : ''}" type="button" role="switch" aria-checked="${on}" data-jogo="${j.id}">
+            <span class="chave-texto"><b>${esc(j.nome)}</b><span class="nota">${on ? 'Liberado para a família' : 'Fechado para a família'}</span></span>
+            <span class="chave-trilho" aria-hidden="true"><i></i></span></button>`;
+        }).join('')}</div>
+        <button class="link-btn" id="jogos-todos" style="align-self:flex-start">${jogos.length === JOGOS_EXTRAS.length ? 'Fechar todos' : 'Liberar todos'}</button>
+      </div>
       <h2 class="secao">${sorteado ? 'Participantes' : '2. Quem já entrou'} <span class="sub">${n ? plural(n, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2>
       <div class="lista-admin" id="lista">${n ? v.pessoas.map(linha).join('') : '<p class="vazio">Ninguém por aqui ainda. Envie o link ou cadastre alguém.</p>'}</div>
       ${sorteado ? `<div class="cartao">
@@ -407,6 +448,23 @@ async function painelAdmin() {
       } catch (erro) { avisar(erroTxt(erro)); }
     });
     $('#enviar-grupo').onclick = avisarFamilia;
+    const liberar = async (jogos, foco) => {
+      try {
+        await pedir('liberar', { jogos });
+        Som.toque();
+        await buscar();
+        const el = viva() && $(foco);
+        if (el) el.focus();
+      } catch (erro) { avisar(erroTxt(erro)); }
+    };
+    $('#chaves').addEventListener('click', (e) => {
+      const chave = e.target.closest('[data-jogo]');
+      if (!chave) return;
+      const id = chave.dataset.jogo;
+      const atuais = v.jogos || [];
+      liberar(atuais.includes(id) ? atuais.filter((j) => j !== id) : [...atuais, id], `[data-jogo="${id}"]`);
+    });
+    $('#jogos-todos').onclick = () => liberar((v.jogos || []).length === JOGOS_EXTRAS.length ? [] : JOGOS_EXTRAS.map((j) => j.id), '#jogos-todos');
     $('#acesso-adm').onclick = () => modal(`<h2>Acesso de admin</h2>
       <p class="nota">O painel só abre neste aparelho. Este link devolve o painel se você trocar de celular ou se este perder os dados.</p>
       <p class="alerta"><b>Guarde só para você.</b> Não envie para a família: quem abrir este link vira o admin. Para a família, use sempre o botão “Enviar link”.</p>
@@ -498,7 +556,7 @@ async function telaGrupo(gid, acesso) {
     history.replaceState(null, '', '#/g/' + gid);
   }
   const souAdmin = (Store.get('admin', {}) || {}).gid === gid;
-  const linkAdmin = souAdmin ? [{ rotulo: 'Painel do admin', acao: () => { location.hash = '#/criar'; } }] : [];
+  const linkAdmin = [LINK_JOGOS, ...(souAdmin ? [{ rotulo: 'Painel do admin', acao: () => { location.hash = '#/criar'; } }] : [])];
   let v = null;
 
   const ver = async () => {
@@ -510,6 +568,7 @@ async function telaGrupo(gid, acesso) {
     if (!eu.ids[eu.ativo]) eu.ativo = novo.meus.length === 1 ? novo.meus[0] : null;
     Eu.gravar(gid, eu);
     Store.set('meugrupo', { gid, nome: novo.nome }); // quem abriu o link volta para o grupo pela tela inicial
+    Liberados.guardar(novo.jogos);
     return novo;
   };
   const eu = () => Eu.ler(gid);
@@ -641,6 +700,7 @@ async function telaGrupo(gid, acesso) {
           <div id="turma">${turma(v.pessoas)}</div>
           <p class="nota">Esta lista se atualiza sozinha.</p>
         </div>
+        ${cartaoJogos()}
         ${rodape(links)}${creditos()}
       </section>`;
       $('#editar').onclick = () => editar(pid, false);
@@ -654,6 +714,14 @@ async function telaGrupo(gid, acesso) {
         if (v.estado === 'sorteado') { Som.vitoria(); avisar('O sorteio foi ligado!'); return irPara(telas.entrada); }
         $('#qtd').textContent = `(${v.pessoas.length})`;
         $('#turma').innerHTML = turma(v.pessoas);
+        const antes = $('#jogos-festa');
+        const molde = document.createElement('template');
+        molde.innerHTML = cartaoJogos();
+        const agora = molde.content.firstElementChild;
+        if (antes && agora.dataset.abertos !== antes.dataset.abertos) {
+          if (agora.dataset.abertos.length > antes.dataset.abertos.length) { Som.ok(); avisar('O admin liberou um jogo!'); }
+          antes.replaceWith(agora);
+        }
       }, ritmo());
     },
 

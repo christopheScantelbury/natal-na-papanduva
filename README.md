@@ -11,6 +11,8 @@ Os jogos de Natal da família, em um aplicativo web (PWA) que roda em qualquer c
 - **Labirinto do Duende**: jogo solo com 20 fases e um perfil para cada jogador.
 - **Jogo dos Erros**: dois desenhos quase iguais em 6 quadros; os erros são sorteados a cada partida.
 
+Caça ao Tesouro, Labirinto e Jogo dos Erros começam fechados na tela principal da família. O admin libera cada um no painel do Amigo Secreto, na hora que quiser.
+
 ## Como é feito
 
 - HTML, CSS e JavaScript puros, sem etapa de build.

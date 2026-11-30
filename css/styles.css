@@ -511,3 +511,24 @@ textarea.campo { resize: vertical; min-height: 78px; line-height: 1.3; font-weig
   body { background: #E8D8BC; }
   #app { background: var(--kalk); box-shadow: 0 0 0 3px var(--madeira); }
 }
+
+/* ---------- Jogos liberados pelo admin ---------- */
+.jogo-cartao.fechado { border-style: dashed; box-shadow: none; background: transparent; }
+.jogo-cartao.fechado .jogo-icone { filter: grayscale(1); opacity: .5; }
+.jogo-cartao.fechado strong { color: var(--suave); }
+.nota.tranca { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--madeira); }
+.nota.tranca svg { flex-shrink: 0; }
+.jogos-lista { display: flex; flex-direction: column; gap: 10px; }
+.jogos-lista .btn { width: 100%; }
+.chaves { display: flex; flex-direction: column; gap: 8px; }
+.chave { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; text-align: left; font: inherit; color: var(--madeira); background: var(--kalk); border: 2px solid var(--linha); border-radius: 10px; cursor: pointer; }
+.chave.on { background: var(--papel); border-color: var(--tanne); }
+.chave:focus-visible { outline: 3px solid var(--honig); outline-offset: 2px; }
+.chave-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.chave-texto b { font-size: 18px; line-height: 1.15; }
+.chave.on .chave-texto .nota { color: var(--tanne); font-weight: 800; }
+.chave-trilho { position: relative; width: 54px; height: 30px; flex-shrink: 0; border-radius: 15px; background: var(--linha); border: 2px solid var(--madeira); transition: background .15s; }
+.chave-trilho i { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--papel); border: 2px solid var(--madeira); transition: transform .15s; }
+.chave.on .chave-trilho { background: var(--tanne); }
+.chave.on .chave-trilho i { transform: translateX(24px); }
+@media (prefers-reduced-motion: reduce) { .chave-trilho, .chave-trilho i { transition: none; } }

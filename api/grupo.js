@@ -10,6 +10,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const VALIDADE = 60 * 60 * 24 * 120; // os dados somem sozinhos depois de 120 dias sem uso
 const MAX_PESSOAS = 40;
 const MAX_GRUPOS_DIA = 8; // por endereço de rede
+const JOGOS = ['tesouro', 'labirinto', 'erros']; // jogos da tela principal: ficam fechados para a família até o admin liberar
 
 class Erro extends Error {
   constructor(codigo, status = 400) { super(codigo); this.codigo = codigo; this.status = status; }
@@ -74,6 +75,7 @@ async function carregar(gid) {
   return { grupo, pessoas: lista };
 }
 const sorteado = (grupo) => grupo.estado === 'sorteado';
+const liberados = (grupo) => String(grupo.jogos || '').split(',').filter((j) => JOGOS.includes(j));
 const renovar = (gid) => [['EXPIRE', chaveGrupo(gid), VALIDADE], ['EXPIRE', chavePessoas(gid), VALIDADE]];
 const gravarPessoa = (gid, p) => ['HSET', chavePessoas(gid), p.id, JSON.stringify(p)];
 
@@ -101,9 +103,12 @@ async function grupoAtual() {
 
 /* ---------- Ações ---------- */
 const acoes = {
-  /* Só diz se já existe grupo: quem não é admin não cria outro nem descobre o endereço do atual */
+  /* Só diz se já existe grupo e quais jogos o admin liberou: quem não é admin não cria outro nem descobre o endereço do atual */
   async situacao() {
-    return { existe: !!(await grupoAtual()) };
+    const gid = await cmd('GET', CHAVE_ATUAL);
+    const [adm, jogos] = gid ? await cmd('HMGET', chaveGrupo(gid), 'adm', 'jogos') : [];
+    if (!adm) return { existe: false, jogos: JOGOS }; // sem grupo não há admin para liberar: fica tudo aberto
+    return { existe: true, jogos: liberados({ jogos }) };
   },
 
   async criar(b, req) {
@@ -134,6 +139,7 @@ const acoes = {
     const meus = pessoas.filter((p) => eu.some((e) => e && e.pid === p.id && igual(p.chave, e.chave))).map((p) => p.id);
     return {
       nome: grupo.nome, data: grupo.data, estado: sorteado(grupo) ? 'sorteado' : 'aberto', versao: grupo.versao || '0', admin, meus,
+      jogos: liberados(grupo),
       pessoas: pessoas.map((p) => {
         const base = { id: p.id, nome: p.nome, avatar: p.avatar, crianca: p.crianca };
         if (!admin && !meus.includes(p.id)) return base;
@@ -186,6 +192,15 @@ const acoes = {
     exigirAdmin(grupo, b.adm);
     await cmd('HSET', chaveGrupo(b.gid), 'nome', texto(b.nome, 40) || grupo.nome, 'data', texto(b.data, 10));
     return { ok: true };
+  },
+
+  /* O admin escolhe quais jogos a família vê abertos na tela principal */
+  async liberar(b) {
+    const { grupo } = await carregar(b.gid);
+    exigirAdmin(grupo, b.adm);
+    const jogos = JOGOS.filter((j) => Array.isArray(b.jogos) && b.jogos.includes(j));
+    await cmd('HSET', chaveGrupo(b.gid), 'jogos', jogos.join(','));
+    return { jogos };
   },
 
   async sortear(b) {

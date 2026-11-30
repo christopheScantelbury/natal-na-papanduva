@@ -75,53 +75,110 @@ async function copiar(txt) {
 
 /* ================= Início: central de jogos ================= */
 function telaInicio() {
-  const meu = Store.get('meugrupo', null);
-  const amigo = Store.get('admin', null) ? ['#/criar', 'Você é o admin: abrir o painel do grupo']
-    : meu ? ['#/g/' + meu.gid, `${meu.nome}: abrir a minha área`]
-    : ['#/criar', 'Abra o link de cadastro que o admin enviou e diga o que quer ganhar'];
-  const t = Store.get('tesouro', null);
-  const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Um adulto esconde bilhetes pela casa e as crianças seguem as pistas até o tesouro';
-  const lab = Store.get('lab', null);
-  const labirinto = lab && lab.jogadores && lab.jogadores.length ? `${lab.jogadores.length} ${lab.jogadores.length === 1 ? 'jogador' : 'jogadores'} na disputa: continuar` : 'Para jogar sozinho: leve o duende pelos labirintos até a casa, em 20 fases';
-  const quadrosFeitos = Object.keys((Store.get('erros', null) || {}).feitas || {}).length;
-  const erros = quadrosFeitos >= CENAS_ERROS.length ? 'Todos os quadros feitos: jogar de novo com outros erros'
-    : quadrosFeitos ? `${quadrosFeitos} de ${CENAS_ERROS.length} quadros feitos: continuar` : 'Compare dois desenhos e toque onde eles estão diferentes, em 6 quadros';
-  raiz.innerHTML = `<section class="tela centro">
-    ${Arte.faixa}
-    <div class="marca">${Arte.logo(84)}<div><h1>Natal</h1><div class="da">na Papanduva</div></div></div>
-    <p class="chamada">Os jogos da família para a festa. <b>Feliz Natal!</b></p>
-    <nav class="jogos" aria-label="Jogos">
-      <a class="jogo-cartao" href="${amigo[0]}">
-        <span class="jogo-icone">${Arte.presente(58)}</span>
-        <span class="jogo-texto"><strong>Amigo Secreto</strong><span class="nota">${esc(amigo[1])}</span></span>
-      </a>
-      <a class="jogo-cartao verde" href="#/tesouro">
-        <span class="jogo-icone">${Arte.bau(58)}</span>
-        <span class="jogo-texto"><strong>Caça ao Tesouro</strong><span class="nota">${caca}</span></span>
-      </a>
-      <a class="jogo-cartao dourado" href="#/labirinto">
-        <span class="jogo-icone"><svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg></span>
-        <span class="jogo-texto"><strong>Labirinto do Duende</strong><span class="nota">${labirinto}</span></span>
-      </a>
-      <a class="jogo-cartao azul" href="#/erros">
-        <span class="jogo-icone">${Arte.lupa(54)}</span>
-        <span class="jogo-texto"><strong>Jogo dos Erros</strong><span class="nota">${erros}</span></span>
-      </a>
-    </nav>
-    <div class="rodape-acoes">
-      <a class="link-btn" href="#/como">Como funciona</a>
-      <button class="link-btn" id="instalar" ${App.instalar ? '' : 'hidden'}>Instalar o app</button>
-    </div>
-    <div class="cena">${Arte.araucaria(84)}${Arte.casa(112)}</div>
-    ${creditos()}
-  </section>`;
-  $('#instalar').onclick = async () => {
-    if (!App.instalar) return;
-    App.instalar.prompt();
-    await App.instalar.userChoice.catch(() => {});
-    App.instalar = null;
-    $('#instalar').hidden = true;
+  const viva = telaViva();
+  let semRede = false;
+
+  function desenhar() {
+    const admin = Liberados.souAdmin();
+    const sabe = admin || Liberados.lista() !== null; // este aparelho já perguntou ao servidor o que está liberado?
+    const meu = Store.get('meugrupo', null);
+    const amigo = admin ? ['#/criar', 'Você é o admin: abrir o painel do grupo']
+      : meu ? ['#/g/' + meu.gid, `${meu.nome}: abrir a minha área`]
+      : ['#/criar', 'Abra o link de cadastro que o admin enviou e diga o que quer ganhar'];
+    const t = Store.get('tesouro', null);
+    const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Um adulto esconde bilhetes pela casa e as crianças seguem as pistas até o tesouro';
+    const lab = Store.get('lab', null);
+    const labirinto = lab && lab.jogadores && lab.jogadores.length ? `${lab.jogadores.length} ${lab.jogadores.length === 1 ? 'jogador' : 'jogadores'} na disputa: continuar` : 'Para jogar sozinho: leve o duende pelos labirintos até a casa, em 20 fases';
+    const quadrosFeitos = Object.keys((Store.get('erros', null) || {}).feitas || {}).length;
+    const erros = quadrosFeitos >= CENAS_ERROS.length ? 'Todos os quadros feitos: jogar de novo com outros erros'
+      : quadrosFeitos ? `${quadrosFeitos} de ${CENAS_ERROS.length} quadros feitos: continuar` : 'Compare dois desenhos e toque onde eles estão diferentes, em 6 quadros';
+    const fechado = !sabe ? (semRede ? 'Sem conexão para conferir se o admin já liberou' : 'Conferindo se o admin já liberou…')
+      : 'Fechado: abre quando o admin liberar';
+    const cartao = (id, cor, icone, nome, nota) => {
+      if (!Liberados.tem(id)) {
+        return `<div class="jogo-cartao ${cor} fechado" data-jogo="${id}">
+          <span class="jogo-icone">${icone}</span>
+          <span class="jogo-texto"><strong>${nome}</strong><span class="nota tranca">${Arte.i('cadeado', 15)} ${fechado}</span></span>
+        </div>`;
+      }
+      const soAdmin = admin && !Liberados.paraFamilia(id);
+      return `<a class="jogo-cartao ${cor}" href="#/${id}" data-jogo="${id}">
+        <span class="jogo-icone">${icone}</span>
+        <span class="jogo-texto"><strong>${nome}</strong><span class="nota">${nota}</span>
+          ${soAdmin ? `<span class="nota tranca">${Arte.i('cadeado', 15)} Só você vê: falta liberar no painel</span>` : ''}</span>
+      </a>`;
+    };
+    raiz.innerHTML = `<section class="tela centro">
+      ${Arte.faixa}
+      <div class="marca">${Arte.logo(84)}<div><h1>Natal</h1><div class="da">na Papanduva</div></div></div>
+      <p class="chamada">Os jogos da família para a festa. <b>Feliz Natal!</b></p>
+      <nav class="jogos" aria-label="Jogos">
+        <a class="jogo-cartao" href="${amigo[0]}">
+          <span class="jogo-icone">${Arte.presente(58)}</span>
+          <span class="jogo-texto"><strong>Amigo Secreto</strong><span class="nota">${esc(amigo[1])}</span></span>
+        </a>
+        ${cartao('tesouro', 'verde', Arte.bau(58), 'Caça ao Tesouro', caca)}
+        ${cartao('labirinto', 'dourado', `<svg width="50" height="62" viewBox="22 4 86 114" aria-hidden="true">${Arte._wichtel}</svg>`, 'Labirinto do Duende', labirinto)}
+        ${cartao('erros', 'azul', Arte.lupa(54), 'Jogo dos Erros', erros)}
+      </nav>
+      <div class="rodape-acoes">
+        <a class="link-btn" href="#/como">Como funciona</a>
+        <button class="link-btn" id="instalar" ${App.instalar ? '' : 'hidden'}>Instalar o app</button>
+      </div>
+      <div class="cena">${Arte.araucaria(84)}${Arte.casa(112)}</div>
+      ${creditos()}
+    </section>`;
+    $('#instalar').onclick = async () => {
+      if (!App.instalar) return;
+      App.instalar.prompt();
+      await App.instalar.userChoice.catch(() => {});
+      App.instalar = null;
+      $('#instalar').hidden = true;
+    };
+  }
+
+  /* Pergunta ao servidor o que o admin liberou e redesenha só quando algo mudou */
+  const conferir = async () => {
+    const antes = Liberados.lista();
+    try { await Liberados.buscar(); semRede = false; }
+    catch (e) { if (!viva() || antes !== null || semRede) return; semRede = true; return desenhar(); }
+    if (!viva()) return;
+    const agora = Liberados.lista() || [];
+    if (antes !== null && agora.join() === antes.join()) return;
+    const novos = antes === null ? [] : JOGOS_EXTRAS.filter((j) => agora.includes(j.id) && !antes.includes(j.id));
+    desenhar();
+    if (novos.length && !Liberados.souAdmin()) { Som.ok(); avisar(`${novos.map((j) => j.nome).join(' e ')}: liberado!`); }
   };
+
+  desenhar();
+  conferir();
+  // Enquanto houver jogo fechado, confere com frequência nos primeiros minutos; depois, de vez em quando
+  const inicio = Date.now();
+  App.limpar = acompanhar(conferir, () => {
+    const falta = (Liberados.lista() || []).length < JOGOS_EXTRAS.length;
+    return falta && Date.now() - inicio < 600000 ? 15000 : 90000;
+  });
+}
+
+/* Jogo que o admin ainda não liberou (ex.: alguém abriu o endereço direto) */
+async function telaJogoFechado(id) {
+  const jogo = JOGOS_EXTRAS.find((j) => j.id === id);
+  const viva = telaViva();
+  const desenhar = () => {
+    telaAviso('Ainda fechado', `${jogo.nome} abre quando o admin liberar. Enquanto isso, veja os jogos que já estão abertos.`,
+      '<button class="btn" id="conferir">Ver se já liberou</button><a class="btn sec" href="#/">Ir para o início</a>');
+    $('#conferir').onclick = async () => {
+      try { await Liberados.buscar(); } catch (e) { return avisar(ERROS.rede); }
+      if (!viva()) return;
+      if (Liberados.tem(id)) rota(); else avisar('Ainda não. O admin libera pelo painel.');
+    };
+  };
+  // O que está guardado pode estar velho: confere antes de dizer que está fechado
+  if (Liberados.lista() === null) telaAguarde('Abrindo…'); else desenhar();
+  try { await Liberados.buscar(); } catch (e) { /* sem conexão: vale o que estava guardado */ }
+  if (!viva()) return;
+  if (Liberados.tem(id)) return rota(true);
+  desenhar();
 }
 
 /* ================= Como funciona ================= */
@@ -139,6 +196,7 @@ function telaComo() {
       <li><h2>O admin liga o sorteio</h2><p>Todos acompanham quem já entrou. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto, com as sugestões dele. Nem o admin vê o resultado.</p></li>
       <li><h2>Crianças viram detetives</h2><p>Na Casa do Advento elas abrem 5 janelinhas, cumprem 5 missões, ganham 5 pistas e dão o palpite.</p></li>
     </ol>
+    <p class="alerta"><b>Os outros jogos começam fechados.</b> O admin libera cada um no painel, na hora que quiser, e eles abrem na tela principal de toda a família.</p>
     <h2 class="secao">Caça ao Tesouro</h2>
     <ol class="passos">
       <li><h2>Prepare os esconderijos</h2><p>Para cada lugar, escreva uma charada, tire uma foto-pista ou os dois. Pode deixar uma dica extra de reserva.</p></li>
@@ -172,6 +230,9 @@ function rota(direto) {
     window.scrollTo(0, 0);
     const caminho = location.hash.replace(/^#\/?/, '');
     const [nome, ...resto] = caminho.split('/');
+    // Jogos que o admin ainda não liberou não abrem (o link de uma caça já preparada, #/t/, abre sempre)
+    const jogo = { tesouro: 'tesouro', caca: 'tesouro', labirinto: 'labirinto', erros: 'erros' }[nome];
+    if (jogo && !Liberados.tem(jogo)) return telaJogoFechado(jogo);
     if (nome === 'g' && resto[0]) telaGrupo(resto[0], resto[1]);
     else if (nome === 'p') telaConviteAntigo(resto.join('/'));
     else if (nome === 'adm' && resto[0]) telaAcessoAdmin(resto[0]);
