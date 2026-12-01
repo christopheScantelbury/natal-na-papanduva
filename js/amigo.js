@@ -552,9 +552,14 @@ async function telaGrupo(gid, acesso) {
   const linkAdmin = [LINK_JOGOS, ...(souAdmin ? [{ rotulo: 'Painel do admin', acao: () => { location.hash = '#/criar'; } }] : [])];
   let v = null;
 
+  // No aparelho do admin, só ele vê este aviso: explica por que ali aparecem o painel e todos os jogos
+  const avisoAdmin = (nome) => (souAdmin
+    ? `<p class="alerta" id="aviso-admin" style="width:100%;text-align:left"><b>Só você vê este aviso.</b> Este aparelho é o do admin, por isso aqui aparecem o painel e todos os jogos. No celular de ${esc(nome)} aparece só o cadastro de ${esc(nome)}: sem painel e sem o nome de mais ninguém.</p>`
+    : '');
+
   const ver = async () => {
-    const adm = souAdmin ? Store.get('admin').adm : undefined;
-    const novo = await Api.chamar('ver', { gid, eu: Eu.lista(gid), adm });
+    // A área da pessoa nunca usa a chave de admin: mesmo no aparelho do admin, o servidor só entrega o cadastro de quem abriu
+    const novo = await Api.chamar('ver', { gid, eu: Eu.lista(gid) });
     // Esquece quem o servidor não reconhece mais (ex.: removido pelo admin)
     const eu = Eu.ler(gid);
     Object.keys(eu.ids).forEach((pid) => { if (!novo.meus.includes(pid)) delete eu.ids[pid]; });
@@ -672,6 +677,7 @@ async function telaGrupo(gid, acesso) {
           <button class="btn peq ${desejos.length ? 'sec' : ''}" id="editar" style="align-self:flex-start">${desejos.length ? 'Mudar minhas sugestões' : 'Escrever minhas sugestões'}</button>
         </div>
         ${cartaoJogos()}
+        ${avisoAdmin(p.nome)}
         ${rodape(links)}${creditos()}
       </section>`;
       $('#editar').onclick = () => editar(pid);
@@ -699,6 +705,7 @@ async function telaGrupo(gid, acesso) {
       const e = eu();
       jogarConvite(r.c, {
         chaveProg: `prog.${gid}.${pid}.${r.versao}`,
+        aviso: avisoAdmin(r.c.n),
         links: [
           ...(v ? [{ rotulo: 'Minhas sugestões de presente', acao: () => editar(pid) }] : []),
           ...(Object.keys(e.ids).length > 1 ? [{ rotulo: 'Trocar de pessoa', acao: trocar }] : []),
@@ -719,7 +726,7 @@ function telaConviteAntigo(token) {
 }
 
 /* ================= O segredo de cada pessoa ================= */
-function jogarConvite(c, { chaveProg, links = [] }) {
+function jogarConvite(c, { chaveProg, links = [], aviso = '' }) {
   const prog = Object.assign({ feitas: [null, null, null, null, null], palpite: false, erros: [], visto: false }, Store.get(chaveProg, {}));
   const guardar = () => Store.set(chaveProg, prog);
   const pistas = montarPistas(c);
@@ -738,6 +745,7 @@ function jogarConvite(c, { chaveProg, links = [] }) {
         <p class="chamada">Se você não é ${esc(c.n)}, não vale espiar!</p>
         <div class="espaco"></div>
         <div class="acoes"><button class="btn" id="entrar">Sou eu! ${crianca ? 'Começar' : 'Abrir'}</button></div>
+        ${aviso}
         ${links.length ? `<div class="rodape-acoes">${links.map((l, i) => `<button class="link-btn" data-link="${i}">${esc(l.rotulo)}</button>`).join('')}</div>` : ''}
         ${creditos()}
       </section>`;

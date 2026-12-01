@@ -82,7 +82,7 @@ function telaInicio() {
     const admin = Liberados.souAdmin();
     const sabe = admin || Liberados.lista() !== null; // este aparelho já perguntou ao servidor o que está liberado?
     const meu = Store.get('meugrupo', null);
-    const amigo = admin ? ['#/criar', 'Você é o admin: abrir o painel do grupo']
+    const amigo = admin ? ['#/criar', 'Este aparelho é o do admin: abrir o painel do grupo']
       : meu ? ['#/g/' + meu.gid, `${meu.nome}: abrir a minha área`]
       : ['#/criar', 'Abra o link pessoal que o admin enviou e diga o que quer ganhar'];
     const t = Store.get('tesouro', null);
@@ -240,7 +240,16 @@ function telaComo() {
 }
 
 /* ================= Navegação ================= */
+/* Versão nova publicada: o app aberto se recarrega sozinho, sem interromper um jogo no meio */
+const Atualizacao = {
+  pronta: false,
+  emJogo() { return /^#\/(tesouro|caca|t\/|labirinto|erros|velha|forca)/.test(location.hash) || !!document.querySelector('.jogo-area'); },
+  digitando() { return ['INPUT', 'SELECT', 'TEXTAREA'].includes((document.activeElement || {}).tagName); },
+  aplicar() { if (this.pronta && !this.digitando()) location.reload(); },
+};
+
 function rota(direto) {
+  if (Atualizacao.pronta && direto !== true) return location.reload(); // troca de tela: bom momento para carregar a versão nova
   const mostrar = () => {
     limparTela();
     window.scrollTo(0, 0);
@@ -273,6 +282,17 @@ window.addEventListener('beforeinstallprompt', (e) => {
   if (botao) botao.hidden = false;
 });
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const jaTinha = !!navigator.serviceWorker.controller; // na primeira visita não há o que recarregar
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!jaTinha || Atualizacao.pronta) return;
+    Atualizacao.pronta = true;
+    if (!Atualizacao.emJogo()) Atualizacao.aplicar();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((reg) => {
+    // O app fica aberto por dias no celular: confere se há versão nova toda vez que volta para a frente
+    const conferir = () => { if (!document.hidden) { reg.update().catch(() => {}); if (!Atualizacao.emJogo()) Atualizacao.aplicar(); } };
+    document.addEventListener('visibilitychange', conferir);
+    setInterval(conferir, 15 * 60 * 1000);
+  }).catch(() => {}));
 }
 rota(true);
