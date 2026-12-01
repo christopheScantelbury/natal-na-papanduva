@@ -105,11 +105,13 @@ async function grupoAtual() {
 /* ---------- Ações ---------- */
 const acoes = {
   /* Só diz se já existe grupo e quais jogos o admin liberou: quem não é admin não cria outro nem descobre o endereço do atual */
-  async situacao() {
+  async situacao(b) {
     const gid = await cmd('GET', CHAVE_ATUAL);
     const [adm, jogos] = gid ? await cmd('HMGET', chaveGrupo(gid), 'adm', 'jogos') : [];
     if (!adm) return { existe: false, jogos: JOGOS }; // sem grupo não há admin para liberar: fica tudo aberto
-    return { existe: true, jogos: liberados({ jogos }) };
+    // O aparelho que se diz admin confere se a chave dele ainda vale (ela pode ter sido trocada)
+    const confere = b.adm ? { admin: gid === b.gid && igual(adm, b.adm) } : {};
+    return { existe: true, jogos: liberados({ jogos }), ...confere };
   },
 
   async criar(b, req) {
@@ -267,6 +269,16 @@ const acoes = {
     const p = pessoas.find((x) => x.id === b.pid);
     if (!p) throw new Erro('sem-pessoa', 404);
     return { chave: p.chave };
+  },
+
+  /* Troca a chave do admin: todo aparelho que tinha a chave antiga perde o painel na hora.
+     Os links pessoais não mudam. */
+  async trocarChave(b) {
+    const { grupo } = await carregar(b.gid);
+    exigirAdmin(grupo, b.adm);
+    const adm = novoId(24);
+    await cmd('HSET', chaveGrupo(b.gid), 'adm', adm);
+    return { adm };
   },
 
   async apagar(b) {

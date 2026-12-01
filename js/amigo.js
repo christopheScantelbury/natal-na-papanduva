@@ -50,7 +50,13 @@ const Liberados = {
   souAdmin() { return !!Store.get('admin', null); },
   paraFamilia(id) { return (this.lista() || []).includes(id); },
   tem(id) { return this.souAdmin() || this.paraFamilia(id); },
-  async buscar() { this.guardar((await Api.chamar('situacao')).jogos); return this.lista(); },
+  async buscar() {
+    const adm = Store.get('admin', null);
+    const r = await Api.chamar('situacao', adm ? { gid: adm.gid, adm: adm.adm } : {});
+    if (adm && r.admin === false) Store.del('admin'); // a chave de admin foi trocada: este aparelho volta a ser de participante
+    this.guardar(r.jogos);
+    return this.lista();
+  },
 };
 const LINK_JOGOS = { rotulo: 'Jogos da festa', acao: () => { location.hash = '#/'; } };
 /* Cartão da área do participante: os jogos que o admin já liberou */
@@ -311,7 +317,14 @@ async function painelAdmin() {
     v = novo;
     desenhar();
   };
-  const atualizar = () => buscar().catch((erro) => avisar(erroTxt(erro)));
+  /* A chave de admin deste aparelho não vale mais (foi trocada): ele deixa de ser admin */
+  const semAcesso = () => {
+    Store.del('admin');
+    if (App.limpar) { App.limpar(); App.limpar = null; }
+    fecharModal();
+    telaAviso('Acesso de admin encerrado', 'A chave de admin foi trocada e este aparelho não abre mais o painel. Se você é o admin, use o seu novo link de acesso de admin.');
+  };
+  const atualizar = () => buscar().catch((erro) => (erro.codigo === 'sem-permissao' && viva() ? semAcesso() : avisar(erroTxt(erro))));
   const executar = (acao, dados) => async () => {
     try { await pedir(acao, dados); await atualizar(); }
     catch (erro) { avisar(erroTxt(erro)); }
@@ -395,6 +408,7 @@ async function painelAdmin() {
         ${sorteado && euEstou ? `<a class="link-btn" href="#/g/${esc(adm.gid)}">Minha área</a>` : ''}
         ${sorteado ? '<button class="link-btn" id="refazer">Refazer sorteio</button><button class="link-btn" id="reabrir">Reabrir cadastros</button>' : ''}
         <button class="link-btn" id="acesso-adm">Guardar meu acesso de admin</button>
+        <button class="link-btn" id="trocar-chave">Trocar a chave de admin</button>
         <button class="link-btn" id="apagar">Apagar o grupo</button>
       </div>
       ${creditos()}
@@ -463,6 +477,21 @@ async function painelAdmin() {
       <p class="alerta"><b>Guarde só para você.</b> Não envie para a família: quem abrir este link vira o admin. Para a família, envie só o link pessoal de cada um.</p>
       <div class="modal-acoes"><button class="btn" id="copiar-adm">Copiar meu link de admin</button><button class="btn sec" data-fechar data-foco>Fechar</button></div>`,
     (f) => { $('#copiar-adm', f).onclick = () => copiar(linkDoAdmin(adm)); });
+    $('#trocar-chave').onclick = () => confirmar('Trocar a chave de admin?',
+      'Todo aparelho que abriu o seu link de admin perde o painel na hora, menos este. O link de admin antigo deixa de valer. Os links pessoais da família continuam os mesmos.',
+      'Trocar a chave', async () => {
+        try {
+          const r = await pedir('trocarChave');
+          adm.adm = r.adm;
+          Store.set('admin', { gid: adm.gid, adm: r.adm });
+          Som.ok();
+          modal(`<h2>Chave trocada!</h2>
+            <p class="nota">Agora só este aparelho abre o painel. Quem tinha o link de admin antigo perdeu o acesso.</p>
+            <p class="alerta"><b>Guarde o novo link só para você.</b> Ele devolve o painel se você trocar de celular. Não envie para a família: para ela, só o link pessoal de cada um.</p>
+            <div class="modal-acoes"><button class="btn" id="copiar-adm">Copiar meu novo link de admin</button><button class="btn sec" data-fechar data-foco>Fechar</button></div>`,
+          (f) => { $('#copiar-adm', f).onclick = () => copiar(linkDoAdmin(adm)); });
+        } catch (erro) { avisar(erroTxt(erro)); }
+      });
     $('#apagar').onclick = () => confirmar('Apagar o grupo?', 'O grupo, os cadastros e o sorteio serão apagados para todo mundo. Não dá para desfazer.', 'Apagar o grupo', async () => {
       try { await pedir('apagar'); } catch (erro) { if (erro.codigo !== 'nao-existe') return avisar(erroTxt(erro)); }
       Store.del('admin'); Store.del('eu.' + adm.gid);
@@ -504,13 +533,15 @@ async function painelAdmin() {
   try { await buscar(); }
   catch (erro) {
     if (!viva()) return;
-    if (erro.codigo === 'nao-existe' || erro.codigo === 'sem-permissao') {
+    if (erro.codigo === 'sem-permissao') return semAcesso();
+    if (erro.codigo === 'nao-existe') {
       Store.del('admin');
       return telaAviso('Grupo não encontrado', 'O grupo deste aparelho foi apagado. Você pode criar outro.', '<a class="btn" href="#/criar">Criar um grupo</a><a class="btn sec" href="#/">Ir para o início</a>');
     }
     return telaAviso('Sem conexão', erroTxt(erro), '<button class="btn" onclick="location.reload()">Tentar de novo</button><a class="btn sec" href="#/">Ir para o início</a>');
   }
-  if (viva()) App.limpar = acompanhar(buscar, ritmo());
+  // Com o painel aberto, a chave pode ser trocada em outro aparelho: este perde o painel na próxima conferida
+  if (viva()) App.limpar = acompanhar(() => buscar().catch((erro) => { if (erro.codigo === 'sem-permissao' && viva()) semAcesso(); else throw erro; }), ritmo());
 }
 
 function quemComeca(pessoas) {

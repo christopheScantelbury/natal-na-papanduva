@@ -146,11 +146,12 @@ function telaInicio() {
   /* Pergunta ao servidor o que o admin liberou e redesenha só quando algo mudou */
   const conferir = async () => {
     const antes = Liberados.lista();
+    const eraAdmin = Liberados.souAdmin();
     try { await Liberados.buscar(); semRede = false; }
     catch (e) { if (!viva() || antes !== null || semRede) return; semRede = true; return desenhar(); }
     if (!viva()) return;
     const agora = Liberados.lista() || [];
-    if (antes !== null && agora.join() === antes.join()) return;
+    if (antes !== null && agora.join() === antes.join() && eraAdmin === Liberados.souAdmin()) return;
     const novos = antes === null ? [] : JOGOS_EXTRAS.filter((j) => agora.includes(j.id) && !antes.includes(j.id));
     desenhar();
     if (novos.length && !Liberados.souAdmin()) { Som.ok(); avisar(`${novos.map((j) => j.nome).join(' e ')}: liberado!`); }
