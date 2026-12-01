@@ -6,7 +6,7 @@ Os jogos de Natal da família, em um aplicativo web (PWA) que roda em qualquer c
 
 ## Jogos
 
-- **Amigo Secreto**: o admin cria o grupo e envia um único link. Cada pessoa se cadastra no próprio celular e escreve as sugestões de presente que gostaria de ganhar. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto. As crianças viram detetives: cumprem 5 missões na Casa do Advento para juntar pistas e dar o palpite.
+- **Amigo Secreto**: o admin cria o grupo, cadastra cada pessoa e envia um link pessoal para cada uma. Só o admin vê a lista de nomes: pelo link pessoal a pessoa encontra apenas o próprio cadastro e escreve as sugestões de presente que gostaria de ganhar. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto. As crianças viram detetives: cumprem 5 missões na Casa do Advento para juntar pistas e dar o palpite.
 - **Caça ao Tesouro**: charadas, fotos-pista e bilhetes com palavras secretas escondidos pela casa.
 - **Labirinto do Duende**: jogo solo com 20 fases e um perfil para cada jogador.
 - **Jogo dos Erros**: dois desenhos quase iguais em 6 quadros; os erros são sorteados a cada partida.
@@ -27,7 +27,7 @@ css/styles.css        identidade visual
 js/core.js            utilidades, armazenamento local, som
 js/arte.js            desenhos em SVG
 js/games.js           as 5 missões da Casa do Advento
-js/amigo.js           amigo secreto: admin, cadastro por link, revelação
+js/amigo.js           amigo secreto: admin, link pessoal, revelação
 js/tesouro.js         caça ao tesouro
 js/labirinto.js       labirinto do duende
 js/erros.js           jogo dos erros

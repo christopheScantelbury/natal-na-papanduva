@@ -1,5 +1,5 @@
 /* Natal na Papanduva — funciona offline depois da primeira visita */
-const VERSAO = 'asp-v13';
+const VERSAO = 'asp-v14';
 const ARQUIVOS = [
   './', 'index.html', 'css/styles.css', 'js/core.js', 'js/arte.js', 'js/games.js', 'js/tesouro.js', 'js/labirinto.js', 'js/erros.js', 'js/velha.js', 'js/forca.js', 'js/amigo.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

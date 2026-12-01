@@ -427,9 +427,6 @@ textarea.campo { resize: vertical; min-height: 78px; line-height: 1.3; font-weig
 .lista-desejos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lista-desejos li { background: var(--papel); border: 2px solid var(--madeira); border-radius: 8px; padding: 6px 12px 6px 38px; position: relative; font-weight: 600; overflow-wrap: anywhere; }
 .lista-desejos li::before { content: '🎁'; position: absolute; left: 10px; top: 6px; }
-.turma { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.turma li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 99px; background: var(--kalk); border: 2px solid var(--linha); font-weight: 800; font-size: 15px; animation: surgir .4s cubic-bezier(.2, 1.35, .4, 1) backwards; }
-.turma li span { font-size: 22px; line-height: 1; }
 .lista-admin { display: flex; flex-direction: column; gap: 12px; }
 .etiquetas { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
 .etiqueta.falta { background: var(--honig-claro); border-color: var(--honig); color: var(--madeira); }

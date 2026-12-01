@@ -1,8 +1,9 @@
 'use strict';
 /* Natal na Papanduva — servidor do Amigo Secreto.
-   Guarda o grupo, os cadastros e o sorteio no Upstash Redis (API REST), para que cada pessoa se
-   cadastre pelo link no próprio aparelho e todos acompanhem. O sorteio é feito aqui: nem o admin
-   recebe o resultado, cada pessoa só consegue ler o próprio amigo secreto com a chave dela. */
+   Guarda o grupo, os cadastros e o sorteio no Upstash Redis (API REST). Só o admin cadastra e só
+   ele recebe a lista de nomes: cada pessoa abre o link pessoal e vê apenas o próprio cadastro.
+   O sorteio é feito aqui: nem o admin recebe o resultado, cada pessoa só consegue ler o próprio
+   amigo secreto com a chave dela. */
 const crypto = require('crypto');
 
 const KV_URL = process.env.KV_REST_API_URL;
@@ -126,7 +127,7 @@ const acoes = {
       const p = limparPessoa(bruta);
       if (!p.nome || nomes.includes(minusculo(p.nome))) return;
       nomes.push(minusculo(p.nome));
-      cmds.push(gravarPessoa(gid, { ...p, id: novoId(6), chave: novoId(16), em: Date.now() + i, abriu: false, porAdmin: true }));
+      cmds.push(gravarPessoa(gid, { ...p, id: novoId(6), chave: novoId(16), em: Date.now() + i, abriu: false }));
     });
     await varios([...cmds, ...renovar(gid)]);
     return { gid, adm };
@@ -140,21 +141,23 @@ const acoes = {
     return {
       nome: grupo.nome, data: grupo.data, estado: sorteado(grupo) ? 'sorteado' : 'aberto', versao: grupo.versao || '0', admin, meus,
       jogos: liberados(grupo),
-      pessoas: pessoas.map((p) => {
-        const base = { id: p.id, nome: p.nome, avatar: p.avatar, crianca: p.crianca };
-        if (!admin && !meus.includes(p.id)) return base;
-        return { ...base, nivel: p.nivel, dicas: p.dicas, desejos: p.desejos, ...(admin ? { abriu: !!p.abriu, porAdmin: !!p.porAdmin } : {}) };
-      }),
+      // Só o admin recebe a lista inteira: cada pessoa recebe apenas o próprio cadastro
+      pessoas: pessoas.filter((p) => admin || meus.includes(p.id)).map((p) => ({
+        id: p.id, nome: p.nome, avatar: p.avatar, crianca: p.crianca, nivel: p.nivel, dicas: p.dicas, desejos: p.desejos,
+        ...(admin ? { abriu: !!p.abriu } : {}),
+      })),
     };
   },
 
+  /* Só o admin cadastra: ninguém entra no grupo sozinho */
   async entrar(b) {
     const { grupo, pessoas } = await carregar(b.gid);
+    exigirAdmin(grupo, b.adm);
     if (sorteado(grupo)) throw new Erro('fechado');
     const p = limparPessoa(b.pessoa);
     if (!p.nome) throw new Erro('sem-nome');
     nomeLivre(pessoas, p.nome);
-    const registro = { ...p, id: novoId(6), chave: novoId(16), em: Date.now(), abriu: false, porAdmin: igual(grupo.adm, b.adm) };
+    const registro = { ...p, id: novoId(6), chave: novoId(16), em: Date.now(), abriu: false };
     const r = await cmd('EVAL', LUA_ENTRAR, 2, chaveGrupo(b.gid), chavePessoas(b.gid), registro.id, JSON.stringify(registro), MAX_PESSOAS);
     if (r !== 'ok') throw new Erro(r === 'cheio' ? 'cheio' : 'fechado');
     await varios(renovar(b.gid));
@@ -165,10 +168,11 @@ const acoes = {
     const { grupo, pessoas } = await carregar(b.gid);
     const atual = pessoas.find((p) => p.id === b.pid);
     if (!atual) throw new Erro('sem-pessoa', 404);
-    if (!igual(grupo.adm, b.adm) && !igual(atual.chave, b.chave)) throw new Erro('sem-permissao', 403);
+    const admin = igual(grupo.adm, b.adm);
+    if (!admin && !igual(atual.chave, b.chave)) throw new Erro('sem-permissao', 403);
     const novo = limparPessoa(b.pessoa);
-    if (sorteado(grupo)) {
-      // Depois do sorteio só mudam as sugestões de presente, as dicas e o bichinho
+    if (!admin || sorteado(grupo)) {
+      // A própria pessoa (e todo mundo depois do sorteio) só muda as sugestões de presente, as dicas e o bichinho
       Object.assign(atual, { desejos: novo.desejos, dicas: novo.dicas, avatar: novo.avatar });
     } else {
       if (!novo.nome) throw new Erro('sem-nome');
@@ -251,7 +255,8 @@ const acoes = {
         g: grupo.nome, d: grupo.data,
         n: eu.nome, av: eu.avatar, k: eu.crianca ? 1 : 0, lv: eu.nivel,
         a: { n: amigo.nome, av: amigo.avatar, k: amigo.crianca ? 1 : 0, h: amigo.dicas, w: amigo.desejos },
-        o: pessoas.filter((p) => p.id !== eu.id).map((p) => [p.nome, p.avatar]),
+        // As opções do palpite final só existem para a criança detetive: adulto não recebe nome de mais ninguém
+        o: eu.crianca ? pessoas.filter((p) => p.id !== eu.id).map((p) => [p.nome, p.avatar]) : [],
       },
     };
   },

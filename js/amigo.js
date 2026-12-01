@@ -1,17 +1,18 @@
 'use strict';
 /* Amigo Secreto online.
-   O admin cria o grupo e envia UM link de cadastro. Cada pessoa se cadastra no próprio aparelho
-   (ou o admin cadastra por ela), escreve as sugestões de presente e acompanha quem já entrou.
-   Quando o admin liga o sorteio, o servidor sorteia e cada um vê só o próprio amigo secreto. */
+   O admin cria o grupo, cadastra cada pessoa e envia um link pessoal para cada uma. Só o admin vê
+   a lista de nomes: pelo link pessoal a pessoa encontra apenas o próprio cadastro e escreve as
+   sugestões de presente. Quando o admin liga o sorteio, o servidor sorteia e cada um vê só o
+   próprio amigo secreto. */
 
 const ERROS = {
-  rede: 'Sem conexão. O cadastro e o sorteio precisam de internet.',
+  rede: 'Sem conexão. O amigo secreto precisa de internet.',
   'nao-existe': 'Este grupo não existe mais.',
   'sem-permissao': 'Este aparelho não tem permissão para isso.',
   'sem-pessoa': 'Essa pessoa não está mais no grupo.',
   'nome-repetido': 'Já tem alguém com esse nome no grupo. Use um apelido ou o sobrenome.',
   'sem-nome': 'Escreva o nome.',
-  fechado: 'O sorteio já foi ligado: os cadastros estão encerrados.',
+  fechado: 'O sorteio já foi ligado: a lista está fechada.',
   cheio: 'O grupo chegou ao limite de 40 pessoas.',
   poucos: 'É preciso ter pelo menos 3 pessoas cadastradas.',
   'ja-sorteado': 'O sorteio já foi ligado. Reabra os cadastros para mudar a lista.',
@@ -72,7 +73,7 @@ const Eu = {
 };
 
 const baseDoApp = () => location.origin + location.pathname;
-const linkCadastro = (gid) => baseDoApp() + '#/g/' + gid;
+const linkGrupo = (gid) => baseDoApp() + '#/g/' + gid; // sozinho não mostra nada: só abre a área de quem já usou o link pessoal neste aparelho
 const linkPessoal = (gid, pid, chave) => baseDoApp() + '#/g/' + gid + '/' + pid + '.' + chave;
 const subAmigo = () => 'Amigo Secreto';
 const telaViva = () => { const vez = App.vez; return () => vez === App.vez; };
@@ -88,10 +89,6 @@ function telaAviso(titulo, texto, botoes) {
     <h1 class="grande">${esc(titulo)}</h1><p class="chamada">${esc(texto)}</p>
     <div class="espaco"></div><div class="acoes">${botoes || '<a class="btn sec" href="#/">Ir para o início</a>'}</div>${creditos()}</section>`;
 }
-const turma = (pessoas) => (pessoas.length
-  ? `<ul class="turma">${pessoas.map((p) => `<li><span aria-hidden="true">${esc(p.avatar)}</span>${esc(p.nome)}</li>`).join('')}</ul>`
-  : '<p class="nota">Ninguém se cadastrou ainda.</p>');
-
 /* Consulta o servidor de tempos em tempos enquanto a tela está visível. Devolve a função que para. */
 function acompanhar(fn, intervalo) {
   let relogio = null;
@@ -217,7 +214,7 @@ function telaSoAdmin() {
     ${Arte.logo(104)}
     <p class="sub">${subAmigo()}</p>
     <h1 class="grande">O grupo já foi criado</h1>
-    <p class="chamada">O amigo secreto da família tem <b>um só admin</b>, e o painel é só dele. Para participar, abra o <b>link de cadastro</b> que o admin enviou.</p>
+    <p class="chamada">O amigo secreto da família tem <b>um só admin</b>, e o painel é só dele. É ele quem cadastra cada pessoa. Para participar, abra o <b>link pessoal</b> que o admin enviou para você.</p>
     <div class="espaco"></div>
     <div class="acoes">
       ${meu ? `<a class="btn" href="#/g/${esc(meu.gid)}">Abrir ${esc(meu.nome)}</a>` : ''}
@@ -256,7 +253,7 @@ async function telaCriar() {
     <header class="topo"><a class="icone-btn" href="#/" aria-label="Voltar">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">${subAmigo()}</div><h1>Criar o grupo</h1></div></header>
     <div class="cartao claro" style="flex-direction:row;align-items:center;gap:14px">
       ${Arte.wichtel(64)}
-      <p class="nota">Você será o <b>único admin</b>: cria o grupo, envia um link para a família se cadastrar, acompanha quem entrou e liga o sorteio. Ninguém mais consegue criar outro grupo.</p>
+      <p class="nota">Você será o <b>único admin</b>: cria o grupo, cadastra cada pessoa, envia o link pessoal de cada uma e liga o sorteio. Só você vê a lista de nomes, e ninguém mais consegue criar outro grupo.</p>
     </div>
     <form class="ficha" id="criar">
       <div class="cartao">
@@ -268,7 +265,7 @@ async function telaCriar() {
       </div>
       <button class="btn" id="criar-btn" type="submit">Criar o grupo</button>
     </form>
-    <p class="alerta"><b>Recebeu um link de cadastro?</b> Então não precisa criar nada: é só abrir o link que o admin enviou.${meu ? ` <a href="#/g/${esc(meu.gid)}">Ir para ${esc(meu.nome)}</a>` : ''}</p>
+    <p class="alerta"><b>Recebeu um link pessoal?</b> Então não precisa criar nada: é só abrir o link que o admin enviou para você.${meu ? ` <a href="#/g/${esc(meu.gid)}">Ir para ${esc(meu.nome)}</a>` : ''}</p>
     <div class="espaco"></div>
     ${creditos()}
   </section>`;
@@ -335,7 +332,7 @@ async function painelAdmin() {
       </div>
       <div class="convite-acoes">
         ${v.estado === 'aberto'
-          ? `<button class="btn peq sec" data-acao="editar">Editar</button><button class="btn peq sec" data-acao="link">${Arte.i('enviar', 20)} Link pessoal</button>`
+          ? `<button class="btn peq sec" data-acao="editar">Editar</button><button class="btn peq pinho" data-acao="link">${Arte.i('enviar', 20)} Link pessoal</button>`
           : `<button class="btn peq" data-acao="link">${Arte.i('enviar', 20)} Link pessoal</button><button class="btn peq sec" data-acao="abrir">Abrir aqui</button>`}
       </div>
       ${v.estado === 'sorteado' ? '<button class="link-btn" data-acao="editar" style="align-self:flex-start">Editar sugestões</button>' : ''}
@@ -352,7 +349,7 @@ async function painelAdmin() {
       <header class="topo"><a class="icone-btn" href="#/" aria-label="Início">${Arte.i('voltar')}</a><div style="flex:1;min-width:0"><div class="sub">Amigo Secreto · você é o admin</div><h1>Painel do admin</h1></div></header>
       ${sorteado ? `<div class="cartao claro">
           <h2>Sorteio ligado!</h2>
-          <p class="nota">Cada pessoa já vê o amigo secreto no próprio aparelho, pelo link do grupo. Ninguém viu o resultado, nem você.</p>
+          <p class="nota">Cada pessoa já vê o amigo secreto no próprio aparelho, pelo link pessoal. Ninguém viu o resultado, nem você.</p>
           <div class="pilulas">
             ${v.data ? `<span class="pilula">Festa: ${esc(dataBonita(v.data))}</span>` : ''}
             <span class="pilula">${plural(n, 'participante', 'participantes')}</span>
@@ -366,11 +363,11 @@ async function painelAdmin() {
           <div><label class="rotulo" for="g-data">Dia da festa</label><input class="campo" id="g-data" type="date" value="${esc(v.data)}"></div>
         </div>
         <div class="cartao claro">
-          <h2>1. Convide a família</h2>
-          <p class="nota">Envie este link no grupo da família. Cada pessoa abre, se cadastra e escreve as sugestões de presente. Depois é só acompanhar aqui.</p>
+          <h2>1. Cadastre a família</h2>
+          <p class="nota">Só você cadastra, e só você vê esta lista. Ninguém do grupo enxerga o nome dos outros.</p>
           <div class="convite-acoes">
-            <button class="btn peq pinho" id="enviar-grupo">${Arte.i('enviar', 20)} Enviar link</button>
-            <button class="btn peq sec" id="copiar-grupo">Copiar link</button>
+            <button class="btn peq pinho" id="add">Cadastrar alguém</button>
+            ${euEstou ? '<a class="btn peq sec" href="#/g/' + esc(adm.gid) + '">Minha área</a>' : '<button class="btn peq sec" id="add-eu">Me cadastrar</button>'}
           </div>
         </div>`}
       <div class="cartao">
@@ -384,20 +381,16 @@ async function painelAdmin() {
         }).join('')}</div>
         <button class="link-btn" id="jogos-todos" style="align-self:flex-start">${jogos.length === JOGOS_EXTRAS.length ? 'Fechar todos' : 'Liberar todos'}</button>
       </div>
-      <h2 class="secao">${sorteado ? 'Participantes' : '2. Quem já entrou'} <span class="sub">${n ? plural(n, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2>
-      <div class="lista-admin" id="lista">${n ? v.pessoas.map(linha).join('') : '<p class="vazio">Ninguém por aqui ainda. Envie o link ou cadastre alguém.</p>'}</div>
+      <h2 class="secao">${sorteado ? 'Participantes' : '2. Envie o link de cada um'} <span class="sub">${n ? plural(n, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2>
+      <div class="lista-admin" id="lista">${n ? v.pessoas.map(linha).join('') : '<p class="vazio">Ninguém por aqui ainda. Toque em “Cadastrar alguém”.</p>'}</div>
       ${sorteado ? `<div class="cartao">
           <h2>No dia da festa</h2>
           <p class="nota">Deixe o app sortear quem começa a revelação dos presentes.</p>
           <button class="btn pinho peq" id="quem" style="align-self:flex-start">Quem começa?</button>
         </div>`
-      : `<div class="convite-acoes">
-          <button class="btn peq sec" id="add">Cadastrar alguém</button>
-          ${euEstou ? '<a class="btn peq sec" href="#/g/' + esc(adm.gid) + '">Minha área</a>' : '<button class="btn peq sec" id="add-eu">Me cadastrar</button>'}
-        </div>
-        <p class="nota" style="text-align:center">A lista se atualiza sozinha. Quem não tem celular pode ser cadastrado por você.</p>
+      : `<p class="nota" style="text-align:center">Pelo link pessoal, cada um vê só o próprio cadastro e escreve as sugestões de presente. Para quem não tem celular, preencha você mesmo em “Editar”.</p>
         <button class="btn" id="ligar" ${n < 3 ? 'disabled' : ''}>3. Ligar o sorteio</button>
-        <p class="nota" style="text-align:center">${n < 3 ? 'Faltam pessoas: o sorteio precisa de pelo menos 3.' : 'Depois de ligado, ninguém mais se cadastra e nem você vê quem tirou quem.'}</p>`}
+        <p class="nota" style="text-align:center">${n < 3 ? 'Faltam pessoas: o sorteio precisa de pelo menos 3.' : 'Depois de ligado, a lista fica fechada e nem você vê quem tirou quem.'}</p>`}
       <div class="rodape-acoes">
         ${sorteado && euEstou ? `<a class="link-btn" href="#/g/${esc(adm.gid)}">Minha área</a>` : ''}
         ${sorteado ? '<button class="link-btn" id="refazer">Refazer sorteio</button><button class="link-btn" id="reabrir">Reabrir cadastros</button>' : ''}
@@ -410,11 +403,10 @@ async function painelAdmin() {
   }
 
   const fichaDe = (p, extra) => irPara(() => formPessoa(Object.assign({ voltar: () => irPara(painelAdmin) }, extra, { pessoa: p })));
-  const avisarFamilia = () => enviarLink('Link do grupo',
-    v.estado === 'sorteado'
-      ? `Saiu o sorteio do amigo secreto (${v.nome}) 🎁\nAbra o link do grupo no seu celular para descobrir quem você tirou:`
-      : `Vamos fazer amigo secreto (${v.nome}) 🎁\nAbra o link, faça o seu cadastro e conte o que você gostaria de ganhar:`,
-    linkCadastro(adm.gid));
+  // Aviso para o grupo da família, depois do sorteio: este link não mostra nome nenhum, só abre a área de quem já usou o link pessoal
+  const avisarFamilia = () => enviarLink('Aviso do sorteio',
+    `Saiu o sorteio do amigo secreto (${v.nome}) 🎁\nAbra o seu link pessoal para descobrir quem você tirou. Se já abriu antes neste celular, é só tocar aqui:`,
+    linkGrupo(adm.gid));
   const ligarSorteio = (refazer) => {
     const pedido = pedir('sortear').then(() => null, (erro) => erro);
     animarSorteio(v.pessoas.map((p) => p.nome), async () => {
@@ -445,11 +437,10 @@ async function painelAdmin() {
         const { chave } = await pedir('acesso', { pid: p.id });
         if (acao === 'abrir') { Eu.guardar(adm.gid, p.id, chave); location.hash = '#/g/' + adm.gid; return; }
         enviarLink(`Link pessoal de ${p.nome}`,
-          `Oi, ${p.nome}! Este é o seu link pessoal do amigo secreto (${v.nome}) 🎁\nSó você deve abrir:`,
+          `Oi, ${p.nome}! Este é o seu link pessoal do amigo secreto (${v.nome}) 🎁\n${v.estado === 'sorteado' ? 'Abra para descobrir quem você tirou.' : 'Abra e conte o que você gostaria de ganhar.'} Só você deve abrir:`,
           linkPessoal(adm.gid, p.id, chave));
       } catch (erro) { avisar(erroTxt(erro)); }
     });
-    $('#enviar-grupo').onclick = avisarFamilia;
     const liberar = async (jogos, foco) => {
       try {
         await pedir('liberar', { jogos });
@@ -469,7 +460,7 @@ async function painelAdmin() {
     $('#jogos-todos').onclick = () => liberar((v.jogos || []).length === JOGOS_EXTRAS.length ? [] : JOGOS_EXTRAS.map((j) => j.id), '#jogos-todos');
     $('#acesso-adm').onclick = () => modal(`<h2>Acesso de admin</h2>
       <p class="nota">O painel só abre neste aparelho. Este link devolve o painel se você trocar de celular ou se este perder os dados.</p>
-      <p class="alerta"><b>Guarde só para você.</b> Não envie para a família: quem abrir este link vira o admin. Para a família, use sempre o botão “Enviar link”.</p>
+      <p class="alerta"><b>Guarde só para você.</b> Não envie para a família: quem abrir este link vira o admin. Para a família, envie só o link pessoal de cada um.</p>
       <div class="modal-acoes"><button class="btn" id="copiar-adm">Copiar meu link de admin</button><button class="btn sec" data-fechar data-foco>Fechar</button></div>`,
     (f) => { $('#copiar-adm', f).onclick = () => copiar(linkDoAdmin(adm)); });
     $('#apagar').onclick = () => confirmar('Apagar o grupo?', 'O grupo, os cadastros e o sorteio serão apagados para todo mundo. Não dá para desfazer.', 'Apagar o grupo', async () => {
@@ -480,24 +471,24 @@ async function painelAdmin() {
     });
 
     if (v.estado === 'sorteado') {
+      $('#enviar-grupo').onclick = avisarFamilia;
       $('#quem').onclick = () => quemComeca(v.pessoas);
       $('#refazer').onclick = () => confirmar('Refazer o sorteio?', 'Tudo será sorteado de novo e cada pessoa passa a ter outro amigo secreto. Quem já viu o resultado precisa abrir o app outra vez.', 'Refazer sorteio', () => ligarSorteio(true));
       $('#reabrir').onclick = () => confirmar('Reabrir os cadastros?', 'O sorteio atual será desfeito. Depois de ajustar a lista, você liga o sorteio de novo.', 'Reabrir cadastros', executar('reabrir'));
       return;
     }
-    $('#copiar-grupo').onclick = () => copiar(linkCadastro(adm.gid));
     const ajustar = () => pedir('ajustar', { nome: $('#g-nome').value.trim(), data: $('#g-data').value }).catch((erro) => avisar(erroTxt(erro)));
     $('#g-nome').onchange = ajustar;
     $('#g-data').onchange = ajustar;
     $('#add').onclick = () => fichaDe({}, {
       titulo: 'Cadastrar alguém', terceiro: true, rotulo: 'Cadastrar',
-      salvar: async (dados) => { await pedir('entrar', { pessoa: dados }); avisar(`${dados.nome} entrou no grupo!`); irPara(painelAdmin); },
+      salvar: async (dados) => { await pedir('entrar', { pessoa: dados }); avisar(`${dados.nome} está no grupo. Agora envie o link pessoal.`); irPara(painelAdmin); },
     });
     const eu = $('#add-eu');
     if (eu) eu.onclick = () => fichaDe({}, {
       titulo: 'Meu cadastro', rotulo: 'Entrar no grupo',
       salvar: async (dados) => {
-        const r = await Api.chamar('entrar', { gid: adm.gid, pessoa: dados });
+        const r = await pedir('entrar', { pessoa: dados });
         Eu.guardar(adm.gid, r.pid, r.chave);
         avisar('Você entrou no grupo!');
         irPara(painelAdmin);
@@ -505,7 +496,7 @@ async function painelAdmin() {
     });
     $('#ligar').onclick = () => {
       const sem = v.pessoas.filter((p) => !(p.desejos || []).length).length;
-      confirmar('Ligar o sorteio?', `${plural(v.pessoas.length, 'pessoa cadastrada', 'pessoas cadastradas')}. Depois de ligado, ninguém mais consegue se cadastrar.${sem ? ` ${plural(sem, 'pessoa ainda não deixou', 'pessoas ainda não deixaram')} sugestões de presente, mas dá para completar depois.` : ''}`, 'Ligar o sorteio', () => ligarSorteio(false));
+      confirmar('Ligar o sorteio?', `${plural(v.pessoas.length, 'pessoa cadastrada', 'pessoas cadastradas')}. Depois de ligado, a lista fica fechada.${sem ? ` ${plural(sem, 'pessoa ainda não deixou', 'pessoas ainda não deixaram')} sugestões de presente, mas dá para completar depois.` : ''}`, 'Ligar o sorteio', () => ligarSorteio(false));
     };
   }
 
@@ -578,22 +569,13 @@ async function telaGrupo(gid, acesso) {
   const rodape = (links) => (links.length ? `<div class="rodape-acoes">${links.map((l, i) => `<button class="link-btn" data-link="${i}">${esc(l.rotulo)}</button>`).join('')}</div>` : '');
   const ligarRodape = (links) => $$('[data-link]').forEach((b) => { b.onclick = () => links[+b.dataset.link].acao(); });
 
-  const cadastrar = () => irPara(() => formPessoa({
-    titulo: 'Meu cadastro', rotulo: 'Entrar no grupo',
-    voltar: () => irPara(telas.entrada),
-    salvar: async (dados) => {
-      const r = await Api.chamar('entrar', { gid, pessoa: dados });
-      Eu.guardar(gid, r.pid, r.chave);
-      Som.vitoria(); Confete.estourar(90);
-      irPara(telas.entrada);
-    },
-  }));
-  const editar = (pid, restrito) => irPara(() => formPessoa({
-    titulo: restrito ? 'Minhas sugestões' : 'Meu cadastro', pessoa: pessoa(pid), restrito,
+  // Quem cadastra é o admin: aqui a pessoa só muda o bichinho, as sugestões de presente e as dicas
+  const editar = (pid) => irPara(() => formPessoa({
+    titulo: 'Minhas sugestões', pessoa: pessoa(pid), restrito: true,
     voltar: () => irPara(telas.entrada),
     salvar: async (dados) => {
       await Api.chamar('editar', { gid, pid, chave: eu().ids[pid], pessoa: dados });
-      avisar('Cadastro salvo!');
+      avisar('Sugestões salvas!');
       irPara(telas.entrada);
     },
   }));
@@ -615,7 +597,7 @@ async function telaGrupo(gid, acesso) {
       }
       if (!viva()) return;
       const e = eu();
-      if (!v.meus.length) return v.estado === 'aberto' ? telas.convidado() : telas.encerrado();
+      if (!v.meus.length) return telas.semLink();
       if (!e.ativo) return telas.escolher();
       if (v.estado === 'aberto') return telas.sala(e.ativo);
       try {
@@ -629,28 +611,23 @@ async function telaGrupo(gid, acesso) {
       }
     },
 
-    convidado() {
+    /* Este aparelho ainda não abriu o link pessoal de ninguém: não mostra nome nenhum */
+    semLink() {
       raiz.innerHTML = `<section class="tela centro">
         ${Arte.faixa}
+        <div class="espaco"></div>
         ${Arte.logo(104)}
         <p class="sub">${subAmigo()}</p>
-        <h1 class="grande">Você foi convidado!</h1>
-        <p class="chamada"><b>${esc(v.nome)}</b> vai fazer amigo secreto${v.data ? ` no dia ${esc(dataBonita(v.data))}` : ''}. Faça o seu cadastro e conte o que você gostaria de ganhar.</p>
-        <div class="cartao" style="width:100%;text-align:left">
-          <h2>Quem já entrou <span class="destaque" id="qtd">${v.pessoas.length ? `(${v.pessoas.length})` : ''}</span></h2>
-          <div id="turma">${v.pessoas.length ? turma(v.pessoas) : '<p class="nota">Você é a primeira pessoa a chegar!</p>'}</div>
-        </div>
+        <h1 class="grande">Abra o seu link pessoal</h1>
+        <p class="chamada">No amigo secreto de <b>${esc(v.nome)}</b>, o admin cadastra cada pessoa e envia um <b>link pessoal</b> para cada uma. Abra o link que você recebeu.</p>
+        <p class="nota">Não recebeu? Peça o seu link pessoal para o admin.</p>
         <div class="espaco"></div>
-        <div class="acoes"><button class="btn" id="participar">Quero participar</button></div>
-        <p class="nota">Já se cadastrou em outro aparelho? Peça o seu link pessoal para o admin.</p>
-        ${rodape(linkAdmin)}${creditos()}
+        <div class="acoes">
+          ${souAdmin ? '<a class="btn" href="#/criar">Painel do admin</a>' : ''}
+          <a class="btn sec" href="#/">Ver os outros jogos</a>
+        </div>
+        ${creditos()}
       </section>`;
-      $('#participar').onclick = cadastrar;
-      ligarRodape(linkAdmin);
-    },
-
-    encerrado() {
-      telaAviso('Cadastros encerrados', `O sorteio de ${v.nome} já foi ligado. Se você deveria estar no grupo, fale com o admin: ele pode enviar o seu link pessoal ou reabrir os cadastros.`);
     },
 
     escolher() {
@@ -662,7 +639,6 @@ async function telaGrupo(gid, acesso) {
         <h1 class="grande">Quem vai usar agora?</h1>
         <div class="opcoes" style="width:100%">${meus.map((p) => `<button class="opcao" data-pid="${p.id}"><span class="emoji" aria-hidden="true">${esc(p.avatar)}</span>${esc(p.nome)}</button>`).join('')}</div>
         <div class="espaco"></div>
-        ${v.estado === 'aberto' ? '<div class="acoes"><button class="btn sec" id="outro">Cadastrar outra pessoa</button></div>' : ''}
         ${rodape(linkAdmin)}
       </section>`;
       $('.opcoes').addEventListener('click', (ev) => {
@@ -672,15 +648,13 @@ async function telaGrupo(gid, acesso) {
         Som.toque();
         irPara(telas.entrada);
       });
-      if ($('#outro')) $('#outro').onclick = cadastrar;
       ligarRodape(linkAdmin);
     },
 
-    /* Sala de espera: cadastro feito, aguardando o admin ligar o sorteio */
+    /* Sala de espera: a pessoa vê só o próprio cadastro, aguardando o admin ligar o sorteio */
     sala(pid) {
       const p = pessoa(pid);
       const links = [
-        { rotulo: 'Cadastrar outra pessoa neste aparelho', acao: cadastrar },
         ...(v.meus.length > 1 ? [{ rotulo: 'Trocar de pessoa', acao: trocar }] : []),
         { rotulo: 'Copiar meu link pessoal', acao: () => copiar(linkPessoal(gid, pid, eu().ids[pid])) },
         ...linkAdmin,
@@ -690,22 +664,17 @@ async function telaGrupo(gid, acesso) {
         ${Arte.faixa}
         <span class="avatar g" aria-hidden="true">${esc(p.avatar)}</span>
         <p class="sub">${esc(v.nome)}</p>
-        <h1 class="grande">Cadastro feito, ${esc(p.nome)}!</h1>
-        <p class="chamada">Agora é só esperar. Quando o admin ligar o sorteio, o seu amigo secreto aparece aqui mesmo.</p>
+        <h1 class="grande">Olá, ${esc(p.nome)}!</h1>
+        <p class="chamada">Você está no amigo secreto. ${desejos.length ? 'Agora é só esperar:' : 'Conte o que você gostaria de ganhar e espere:'} quando o admin ligar o sorteio, o seu amigo secreto aparece aqui mesmo.</p>
         <div class="cartao claro" style="width:100%;text-align:left">
           <h2>Suas sugestões de presente</h2>
           ${desejos.length ? `<ul class="lista-desejos">${desejos.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="nota">Você ainda não deixou sugestões. Ajude quem tirar você!</p>'}
-          <button class="btn peq sec" id="editar" style="align-self:flex-start">Editar meu cadastro</button>
-        </div>
-        <div class="cartao" style="width:100%;text-align:left">
-          <h2>Quem já entrou <span class="destaque" id="qtd">(${v.pessoas.length})</span></h2>
-          <div id="turma">${turma(v.pessoas)}</div>
-          <p class="nota">Esta lista se atualiza sozinha.</p>
+          <button class="btn peq ${desejos.length ? 'sec' : ''}" id="editar" style="align-self:flex-start">${desejos.length ? 'Mudar minhas sugestões' : 'Escrever minhas sugestões'}</button>
         </div>
         ${cartaoJogos()}
         ${rodape(links)}${creditos()}
       </section>`;
-      $('#editar').onclick = () => editar(pid, false);
+      $('#editar').onclick = () => editar(pid);
       ligarRodape(links);
       const viva = telaViva();
       App.limpar = acompanhar(async () => {
@@ -714,8 +683,6 @@ async function telaGrupo(gid, acesso) {
         if (!novo.meus.includes(pid)) return irPara(telas.entrada);
         v = novo;
         if (v.estado === 'sorteado') { Som.vitoria(); avisar('O sorteio foi ligado!'); return irPara(telas.entrada); }
-        $('#qtd').textContent = `(${v.pessoas.length})`;
-        $('#turma').innerHTML = turma(v.pessoas);
         const antes = $('#jogos-festa');
         const molde = document.createElement('template');
         molde.innerHTML = cartaoJogos();
@@ -733,7 +700,7 @@ async function telaGrupo(gid, acesso) {
       jogarConvite(r.c, {
         chaveProg: `prog.${gid}.${pid}.${r.versao}`,
         links: [
-          ...(v ? [{ rotulo: 'Minhas sugestões de presente', acao: () => editar(pid, true) }] : []),
+          ...(v ? [{ rotulo: 'Minhas sugestões de presente', acao: () => editar(pid) }] : []),
           ...(Object.keys(e.ids).length > 1 ? [{ rotulo: 'Trocar de pessoa', acao: trocar }] : []),
           ...linkAdmin,
         ],

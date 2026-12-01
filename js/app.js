@@ -84,7 +84,7 @@ function telaInicio() {
     const meu = Store.get('meugrupo', null);
     const amigo = admin ? ['#/criar', 'Você é o admin: abrir o painel do grupo']
       : meu ? ['#/g/' + meu.gid, `${meu.nome}: abrir a minha área`]
-      : ['#/criar', 'Abra o link de cadastro que o admin enviou e diga o que quer ganhar'];
+      : ['#/criar', 'Abra o link pessoal que o admin enviou e diga o que quer ganhar'];
     const t = Store.get('tesouro', null);
     const caca = t && t.etapas && t.etapas.length ? `${t.etapas.length} esconderijos prontos: continuar` : 'Um adulto esconde bilhetes pela casa e as crianças seguem as pistas até o tesouro';
     const lab = Store.get('lab', null);
@@ -197,9 +197,9 @@ function telaComo() {
     </div>
     <h2 class="secao">Amigo Secreto</h2>
     <ol class="passos">
-      <li><h2>O admin cria o grupo</h2><p>Quem organiza cria o grupo e envia um único link de cadastro para a família. Só existe um admin: quem recebe o link se cadastra, mas não entra no painel.</p></li>
-      <li><h2>Cada um se cadastra</h2><p>Pelo link, cada pessoa escolhe o bichinho e escreve as sugestões de presente que gostaria de ganhar. O admin também pode cadastrar quem não tem celular.</p></li>
-      <li><h2>O admin liga o sorteio</h2><p>Todos acompanham quem já entrou. Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto, com as sugestões dele. Nem o admin vê o resultado.</p></li>
+      <li><h2>O admin cadastra a família</h2><p>Quem organiza cria o grupo e cadastra cada pessoa. Só existe um admin, e só ele vê a lista de nomes.</p></li>
+      <li><h2>Cada um recebe um link pessoal</h2><p>Pelo link, a pessoa vê só o próprio cadastro: escolhe o bichinho e escreve as sugestões de presente que gostaria de ganhar. Ninguém enxerga quem mais está no grupo.</p></li>
+      <li><h2>O admin liga o sorteio</h2><p>Quando o admin liga o sorteio, cada um vê só o próprio amigo secreto, com as sugestões dele. Nem o admin vê o resultado.</p></li>
       <li><h2>Crianças viram detetives</h2><p>Na Casa do Advento elas abrem 5 janelinhas, cumprem 5 missões, ganham 5 pistas e dão o palpite.</p></li>
     </ol>
     <p class="alerta"><b>Os outros jogos começam fechados.</b> O admin libera cada um no painel, na hora que quiser, e eles abrem na tela principal de toda a família.</p>
